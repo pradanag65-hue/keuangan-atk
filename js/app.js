@@ -10,6 +10,7 @@ function ls(k,v){try{if(v===undefined)return localStorage.getItem(k)||'';localSt
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';t.classList.remove('show');void t.offsetWidth;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',2800)}
 
 async function call(x){
+  if(!API)throw new Error('apiUrl belum diisi di data/config.json. Isi dengan URL Web app Apps Script (berakhiran /exec), upload ulang ke Vercel, lalu buka cek.html.');
   x.pin=$('#pin').value;
   let tx;
   try{tx=await (await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(x)})).text()}
@@ -271,7 +272,7 @@ $('#kback').onclick=()=>{$('#doc').hidden=true;$('#dbar').hidden=true;$('#kctl')
 $('#kprint').onclick=()=>print();
 function refresh(){({dash,trx:initNota,brg,lap,klm})[view]();if(view!=='brg')brg()}
 (async()=>{
-  try{CFG=await (await fetch('data/config.json')).json()}catch(e){}
+  try{CFG=await (await fetch('data/config.json',{cache:'no-store'})).json()}catch(e){}
   API=CFG.apiUrl||'';
   const pn=CFG.penandatangan||{};
   if(pn.mengetahui)$('#kn1').value=pn.mengetahui.nama;
@@ -279,6 +280,6 @@ function refresh(){({dash,trx:initNota,brg,lap,klm})[view]();if(view!=='brg')brg
   if(CFG.namaAplikasi){document.title=CFG.namaAplikasi;$('#brand').textContent=CFG.namaAplikasi+(CFG.unit?', '+CFG.unit:'')}
   $('#kat').innerHTML=(CFG.kategori||[]).map(k=>'<option value="'+esc(k)+'">').join('');
   $('#sat').innerHTML=(CFG.satuan||[]).map(k=>'<option value="'+esc(k)+'">').join('');
-  if(!API){$('#st').textContent='Isi apiUrl di data/config.json';return}
+  if(!API){$('#st').textContent='apiUrl belum diisi';toast('apiUrl belum diisi di data/config.json. Isi dengan URL Web app Apps Script (berakhiran /exec), upload ulang ke Vercel, lalu buka cek.html.');return}
   $('#st').textContent='Memuat…';load();setInterval(load,(CFG.refreshDetik||30)*1000);
 })();

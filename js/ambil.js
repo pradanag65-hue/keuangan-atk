@@ -128,6 +128,7 @@ $('#ff').onchange=async e=>{const f=e.target.files[0];if(!f)return;const bm=awai
 /* Kirim */
 $('#go').onclick=async()=>{
   if(busy)return;
+  if(!API)return toast('apiUrl belum diisi. Hubungi admin.');
   const nama=$('#nm').value.trim();
   if(!cart.length)return toast('Scan barang dulu');
   if(!nama)return toast('Isi nama pengambil');
@@ -162,11 +163,11 @@ async function muat(url,pick){
 
 /* Mulai */
 (async()=>{
-  try{CFG=await (await fetch('data/config.json')).json()}catch(e){}
+  try{CFG=await (await fetch('data/config.json',{cache:'no-store'})).json()}catch(e){}
   API=CFG.apiUrl||'';
   if(CFG.divisi&&CFG.divisi.length)isiDivisi(CFG.divisi);
   if(CFG.namaAplikasi){document.title='Pengambilan ATK, '+CFG.namaAplikasi;$('#brand').innerHTML='<b>'+esc(CFG.namaAplikasi)+'</b><span>Form pengambilan</span>'}
-  if(!API){$('#st').textContent='Isi apiUrl di data/config.json';return}
+  if(!API){$('#st').textContent='apiUrl belum diisi di data/config.json. Hubungi admin.';return}
   $('#st').textContent='Memuat daftar barang…';
   try{items=await muat(API+'?a=barang',j=>j.atk||[]);$('#pb').innerHTML='<option value="">Pilih nama barang</option>'+items.slice().sort((a,b)=>String(a.nama).localeCompare(b.nama)).map(i=>'<option value="'+esc(i.kode)+'">'+esc(i.nama)+' ('+i.stok+' '+esc(i.satuan||'')+')</option>').join('');
   $('#st').textContent=items.length?'':'Daftar barang masih kosong. Hubungi admin.';const kq=new URLSearchParams(location.search).get('kode');if(kq)pick(kq)}

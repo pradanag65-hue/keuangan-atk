@@ -36,7 +36,7 @@ function tafsir(m,h){
 async function run(){
   L.innerHTML='';$('#go').disabled=true;
   let cfg;
-  try{cfg=await (await fetch('data/config.json')).json();add('ok','Berkas konfigurasi','data/config.json terbaca.')}
+  try{cfg=await (await fetch('data/config.json',{cache:'no-store'})).json();add('ok','Berkas konfigurasi','data/config.json terbaca.')}
   catch(e){add('bad','Berkas konfigurasi','data/config.json tidak terbaca. Pastikan folder data ikut di-upload ke hosting.');$('#go').disabled=false;return}
   const api=(cfg.apiUrl||'').trim();
   if(!api){add('bad','Alamat apiUrl','apiUrl di data/config.json masih kosong.');$('#go').disabled=false;return}

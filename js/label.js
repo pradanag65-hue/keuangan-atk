@@ -14,7 +14,7 @@ function render(){
 $('#lq').oninput=render;
 $('#lp').onclick=()=>print();
 (async()=>{
-  let cfg={};try{cfg=await (await fetch('data/config.json')).json()}catch(e){}
+  let cfg={};try{cfg=await (await fetch('data/config.json',{cache:'no-store'})).json()}catch(e){}
   if(!cfg.apiUrl){$('#ct').textContent='Isi apiUrl di data/config.json';return}
   try{items=(await (await fetch(cfg.apiUrl+'?a=barang')).json()).atk||[];render()}
   catch(e){$('#ct').textContent='Gagal memuat daftar barang. Pastikan apiUrl benar dan akses web app Anyone.'}
