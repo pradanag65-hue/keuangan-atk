@@ -36,5 +36,16 @@
     "wajibFoto": true,
     "wajibLokasi": true,
     "wajibTtd": true
-  }
+  },
+  "divisi": [
+    "Keuangan",
+    "SDM",
+    "CC Room",
+    "Operasional",
+    "Umum",
+    "Mekanik",
+    "Security",
+    "Korlap",
+    "Kasir Halte"
+  ]
 }

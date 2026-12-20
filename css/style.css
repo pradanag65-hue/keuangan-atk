@@ -168,6 +168,12 @@ main>section:not([hidden])>*:nth-child(4){animation-delay:.21s}main>section:not(
 .app>main>#main>*:nth-child(2){animation-delay:.07s}.app>main>#main>*:nth-child(3){animation-delay:.14s}
 .tile.in{animation:tilein .6s var(--spring) both;animation-delay:calc(var(--i)*80ms)}
 
+/* Form keluar tersemat di dalam menu Transaksi */
+.embed body{padding:0;background:none;min-height:0}
+.embed .app{max-width:none!important;min-height:0;margin:0;padding:0;border:0;background:none;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;border-radius:0}
+.embed aside,.embed main>header{display:none}
+.embed main{padding:0}
+
 @media(max-width:860px){
   body{padding:calc(10px + env(safe-area-inset-top,0px)) 10px calc(96px + env(safe-area-inset-bottom,0px))}
   .app{padding:10px;border-radius:30px;min-height:0;backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(255,255,255,.5)}

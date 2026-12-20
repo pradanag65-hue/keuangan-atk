@@ -4,6 +4,14 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;',
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k)||'';localStorage.setItem(k,v)}catch(e){return ''}}
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';t.classList.remove('show');void t.offsetWidth;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',3400)}
 let API='',CFG={},items=[],cart=[],scanStream=null,scanning=false,zxr=null,lastCode='',lastAt=0,camStream=null,foto=null,busy=false,posPromise=Promise.resolve(null);
+const EMB=new URLSearchParams(location.search).has('embed');
+const DIV=['Keuangan','SDM','CC Room','Operasional','Umum','Mekanik','Security','Korlap','Kasir Halte'];
+function isiDivisi(l){const v=$('#dv').value||ls('atk_dv');$('#dv').innerHTML='<option value="">Pilih bagian</option>'+l.map(d=>'<option>'+esc(d)+'</option>').join('');$('#dv').value=v}
+async function jawab(r){
+  const tx=await r.text();if(!tx.trim())throw new Error('Server tidak memberi jawaban. Hubungi admin untuk memeriksa Apps Script.');
+  let j;try{j=JSON.parse(tx)}catch(e){throw new Error('Server mengirim halaman error. Hubungi admin.')}
+  if(j.error)throw new Error(j.error);return j;
+}
 const need=k=>((CFG.pengambilan||{})[k])!==false;
 
 /* Cari barang: toleran huruf besar kecil, spasi, nol di depan, dan tautan ?kode= */
@@ -44,7 +52,7 @@ $('#cart').onclick=e=>{
 };
 $('#kd').onkeydown=e=>{if(e.key==='Enter'&&e.target.value.trim())pick(e.target.value)};
 $('#pb').onchange=e=>{if(e.target.value)pick(e.target.value)};
-$('#nm').value=ls('atk_nm');$('#dv').value=ls('atk_dv');
+$('#nm').value=ls('atk_nm');isiDivisi(DIV);
 $('#nm').oninput=e=>ls('atk_nm',e.target.value);$('#dv').oninput=e=>ls('atk_dv',e.target.value);
 
 /* Scan barcode dan QR: pemindai bawaan browser, dengan cadangan ZXing untuk iPhone, Firefox, dan desktop */
@@ -103,7 +111,7 @@ async function finish(c,tag){
   const lines=[t,pos?lat.toFixed(6)+', '+lng.toFixed(6)+' (±'+acc+' m)':'Lokasi tidak tersedia',al||(pos?'Alamat tidak ditemukan':'')].filter(Boolean);
   stamp(c,lines);
   foto={data:c.toDataURL('image/jpeg',CFG.fotoKualitas||.72),lat,lng,acc,al};
-  $('#fp').innerHTML='<img src="'+foto.data+'" alt="Foto bukti" style="width:100%;border-radius:18px;margin-top:10px"><div class="mu" style="margin-top:6px">'+esc(lines.join(', '))+'</div>'+(need('wajibLokasi')&&!pos?'<div class="mu" style="margin-top:6px;color:#8a1f14">Lokasi belum terdeteksi. Aktifkan GPS dan izin lokasi, lalu ambil foto ulang.</div>':'');
+  $('#fp').innerHTML='<img src="'+foto.data+'" alt="Foto bukti" style="display:block;width:100%;max-width:520px;border-radius:18px;margin-top:10px"><div class="mu" style="margin-top:6px">'+esc(lines.join(', '))+'</div>'+(need('wajibLokasi')&&!pos?'<div class="mu" style="margin-top:6px;color:#8a1f14">Lokasi belum terdeteksi. Aktifkan GPS dan izin lokasi, lalu ambil foto ulang.</div>':'');
 }
 function stopCam(){if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null}$('#cw').hidden=true}
 $('#fb').onclick=async()=>{
@@ -123,6 +131,7 @@ $('#go').onclick=async()=>{
   const nama=$('#nm').value.trim();
   if(!cart.length)return toast('Scan barang dulu');
   if(!nama)return toast('Isi nama pengambil');
+  if(!$('#dv').value)return toast('Pilih bagian dulu');
   for(const l of cart){const it=items.find(x=>x.id===l.id);if(l.qty>it.stok)return toast('Stok '+it.nama+' tidak cukup. Sisa '+it.stok)}
   if(need('wajibTtd')&&!signed)return toast('Tanda tangan dulu');
   if(need('wajibFoto')&&!foto)return toast('Ambil foto bukti dulu');
@@ -130,10 +139,11 @@ $('#go').onclick=async()=>{
   busy=true;$('#go').disabled=true;
   try{
     const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'ambil',lines:cart.map(l=>({id:l.id,qty:l.qty})),pengambil:nama,divisi:$('#dv').value.trim(),keperluan:$('#kp').value.trim(),foto:foto&&foto.data,lat:foto&&foto.lat,lng:foto&&foto.lng,akurasi:foto&&foto.acc,alamat:foto&&foto.al,ttd:signed?sg.toDataURL('image/png'):null})});
-    const j=await r.json();if(j.error)throw new Error(j.error);
+    await jawab(r);
     const ringkas=cart.map(l=>{const it=items.find(x=>x.id===l.id);it.stok-=l.qty;return l.qty+' '+esc(it.satuan||'')+' '+esc(it.nama)}).join(', ');
     $('#done').innerHTML='<div class="b" style="font-size:18px">Pengambilan tercatat</div><div class="mu" style="margin:4px 0 12px">'+ringkas+' atas nama '+esc(nama)+'</div><button class="pri" id="again" style="width:100%">Ambil barang lain</button>';
     $('#done').hidden=false;$('#main').hidden=true;
+    if(EMB)parent.postMessage({atkDone:true},location.origin);
     $('#again').onclick=()=>{$('#done').hidden=true;$('#main').hidden=false;cart=[];foto=null;sgInit();$('#kd').value='';$('#kp').value='';$('#fp').innerHTML='';hint('');render();scrollTo(0,0)};
   }catch(e){toast(e.message||'Gagal menyimpan. Periksa koneksi lalu coba lagi.')}
   finally{busy=false;$('#go').disabled=false}
@@ -143,6 +153,7 @@ $('#go').onclick=async()=>{
 async function muat(url,pick){
   let tx;
   try{tx=await (await fetch(url)).text()}catch(e){throw new Error('Tidak bisa menghubungi server. Periksa internet, dan pastikan akses web app Apps Script diset “Anyone”.')}
+  if(!tx.trim())throw new Error('Server tidak memberi jawaban. Hubungi admin: izin Apps Script belum disetujui atau versi lama.');
   let j;
   try{j=JSON.parse(tx)}catch(e){throw new Error(/accounts\.google|ServiceLogin|Sign in/i.test(tx)?'Server meminta login Google. Deploy ulang web app dengan akses “Anyone”.':'Server mengirim halaman error, bukan data. Buka apiUrl di browser untuk melihat pesannya.')}
   if(j.error)throw new Error(j.error);
@@ -153,6 +164,7 @@ async function muat(url,pick){
 (async()=>{
   try{CFG=await (await fetch('data/config.json')).json()}catch(e){}
   API=CFG.apiUrl||'';
+  if(CFG.divisi&&CFG.divisi.length)isiDivisi(CFG.divisi);
   if(CFG.namaAplikasi){document.title='Pengambilan ATK, '+CFG.namaAplikasi;$('#brand').innerHTML='<b>'+esc(CFG.namaAplikasi)+'</b><span>Form pengambilan</span>'}
   if(!API){$('#st').textContent='Isi apiUrl di data/config.json';return}
   $('#st').textContent='Memuat daftar barang…';
@@ -160,3 +172,11 @@ async function muat(url,pick){
   $('#st').textContent=items.length?'':'Daftar barang masih kosong. Hubungi admin.';const kq=new URLSearchParams(location.search).get('kode');if(kq)pick(kq)}
   catch(e){$('#st').textContent=e.message}
 })();
+
+/* Mode tersemat di menu Transaksi admin */
+if(EMB){
+  document.documentElement.classList.add('embed');
+  const kirimTinggi=()=>{const a=document.querySelector('.app');parent.postMessage({atkH:Math.ceil(a.getBoundingClientRect().height)+8},location.origin)};
+  new ResizeObserver(kirimTinggi).observe(document.querySelector('.app'));
+  addEventListener('message',e=>{if(e.origin===location.origin&&e.data&&e.data.stop){stopScan();stopCam()}});
+}

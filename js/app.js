@@ -9,10 +9,21 @@ const day=ts=>new Date(ts).toISOString().slice(0,10);
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k)||'';localStorage.setItem(k,v)}catch(e){return ''}}
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';t.classList.remove('show');void t.offsetWidth;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',2800)}
 
-async function call(x){x.pin=$('#pin').value;const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(x)});const j=await r.json();if(j.error)throw new Error(j.error);return j}
+async function call(x){
+  x.pin=$('#pin').value;
+  let tx;
+  try{tx=await (await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(x)})).text()}
+  catch(e){throw new Error('Tidak bisa menghubungi server. Cek internet dan alamat apiUrl.')}
+  if(!tx.trim())throw new Error('Server tidak memberi jawaban. Di Apps Script jalankan fungsi doGet sekali untuk menyetujui izin, lalu Deploy > Manage deployments > New version.');
+  let j;
+  try{j=JSON.parse(tx)}catch(e){throw new Error(/accounts\.google|ServiceLogin|Sign in/i.test(tx)?'Server meminta login Google. Deploy ulang dengan akses “Anyone”.':'Server mengirim halaman error, bukan data. Buka apiUrl di browser untuk melihat pesannya.')}
+  if(j.error)throw new Error(j.error);
+  return j;
+}
 async function load(){
   let tx;
   try{tx=await (await fetch(API)).text()}catch(e){$('#st').textContent='Tidak bisa menghubungi server. Cek internet dan akses web app (Anyone)';return}
+  if(!tx.trim()){$('#st').textContent='Server tidak memberi jawaban. Setujui izin di Apps Script lalu deploy versi baru';return}
   let j;try{j=JSON.parse(tx)}catch(e){$('#st').textContent=/accounts\.google|ServiceLogin|Sign in/i.test(tx)?'Server meminta login Google. Deploy ulang dengan akses Anyone':'Server mengirim halaman error. Buka apiUrl di browser untuk melihat pesannya';return}
   if(j.error){$('#st').textContent=j.error;return}
   items=j.atk;logs=j.log;beli=j.beli||[];$('#st').textContent='Sinkron '+new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});refresh()
@@ -24,7 +35,7 @@ const TT={dash:'Dashboard',trx:'Transaksi',brg:'Master barang',lap:'Laporan',klm
 document.querySelectorAll('#nv button').forEach(b=>b.onclick=()=>{
   view=b.dataset.v;document.querySelectorAll('#nv button').forEach(x=>x.classList.toggle('on',x===b));
   Object.keys(TT).forEach(n=>$('#v-'+n).hidden=n!==view);setTitle(TT[view]);
-  if(view!=='trx')stopCam();dash.anim=true;refresh();
+  if(view!=='trx'){stopCam();stopKeluar()}dash.anim=true;refresh();
 });
 $('#rf').onclick=load;
 /* Dashboard */
@@ -61,6 +72,18 @@ function dash(){
 $('#pp').onclick=e=>{const b=e.target.closest('button');if(!b)return;dp=+b.dataset.p;document.querySelectorAll('#pp button').forEach(x=>x.classList.toggle('on',x===b));dash.anim=true;dash()};
 function tbl(h,r,nc){return `<table><thead><tr>${h.map((x,i)=>`<th class="${nc&&nc.includes(i)?'n':''}">${x}</th>`).join('')}</tr></thead><tbody>${r.length?r.map(x=>`<tr>${x.map((c,i)=>`<td class="${nc&&nc.includes(i)?'n':''}">${c}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="${h.length}" class="mu">Belum ada data.</td></tr>`}</tbody></table>`}
 
+function stopKeluar(){const f=$('#kf');if(f.contentWindow)f.contentWindow.postMessage({stop:true},location.origin)}
+$('#tm').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;const k=b.dataset.m;
+  document.querySelectorAll('#tm button').forEach(x=>x.classList.toggle('on',x===b));
+  $('#p2').hidden=k!=='masuk';$('#p1').hidden=k!=='keluar';
+  if(k==='keluar'){const f=$('#kf');if(!f.getAttribute('src'))f.src=f.dataset.src}else{stopKeluar();stopCam()}
+};
+addEventListener('message',e=>{
+  if(e.origin!==location.origin||!e.data)return;
+  if(e.data.atkH)$('#kf').style.height=e.data.atkH+'px';
+  if(e.data.atkDone)load();
+});
 $('#bo').onclick=()=>open(new URL('ambil.html',location.href).href,'_blank');
 $('#cl').onclick=async()=>{const u=new URL('ambil.html',location.href).href;try{await navigator.clipboard.writeText(u);toast('Tautan disalin')}catch(e){toast(u)}};
 

@@ -33,10 +33,7 @@
 </section>
 
 <section id="v-trx" hidden>
-<div class="card row sp" style="flex-wrap:wrap">
-<div><div class="b">Form pengambilan karyawan</div><div class="mu">Bagikan tautan ini ke karyawan. Mereka hanya melihat form scan dan foto.</div></div>
-<div class="row"><button id="bo">Buka form</button><button id="cl">Salin tautan</button></div>
-</div>
+<div class="seg" id="tm" style="margin-bottom:16px"><button data-m="masuk" class="on">Barang masuk</button><button data-m="keluar">Barang keluar</button></div>
 <div id="p2" class="grid g2">
 <div class="card">
 <label>Tanggal nota</label><input id="nt" type="date">
@@ -54,6 +51,13 @@
 <div class="b" id="nsum" style="margin-bottom:10px"></div>
 <button class="pri" id="nsv" style="width:100%">Simpan nota dan tambah stok</button>
 </div>
+</div>
+<div id="p1" hidden>
+<div class="card row sp" style="flex-wrap:wrap">
+<div><div class="b">Form pengambilan karyawan</div><div class="mu">Bagikan tautan ini ke karyawan. Mereka hanya melihat form scan dan foto.</div></div>
+<div class="row"><button id="bo">Buka form</button><button id="cl">Salin tautan</button></div>
+</div>
+<iframe id="kf" title="Form barang keluar" allow="camera; geolocation" data-src="ambil.html?embed=1" style="display:block;width:100%;min-height:620px;border:0;background:transparent"></iframe>
 </div>
 </section>
 
