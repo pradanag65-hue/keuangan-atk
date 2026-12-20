@@ -2,32 +2,34 @@
 <html lang="id"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#2f6b3d">
+<meta name="theme-color" content="#1f3b44">
 <title>ATK Kantor</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:ital,wght@0,700;1,300&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<div class="app">
-<aside>
-<div class="brand"><svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="24" fill="#2f6b3d"/><rect x="13" y="14" width="22" height="4" rx="2" fill="#fff"/><rect x="13" y="22" width="22" height="4" rx="2" fill="#fff"/><rect x="13" y="30" width="14" height="4" rx="2" fill="#fff"/></svg><div id="brand"><b>ATK Kantor</b><span>Persediaan dan pemakaian</span></div></div>
-<nav id="nv"><button data-v="dash" class="on">Dashboard</button><button data-v="brg">Barang</button><button data-v="trx">Transaksi</button><button data-v="klm">Klaim</button><button data-v="lap">Laporan</button></nav>
-<div class="pinbox"><label>PIN admin (untuk ubah master dan stok masuk)</label><input id="pin" type="password" autocomplete="off" placeholder="PIN admin"></div>
+<div class="app has-rail">
+<aside class="rail">
+<svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="24" fill="#2cb5a8"/><rect x="13" y="14" width="22" height="4" rx="2" fill="#fff"/><rect x="13" y="22" width="22" height="4" rx="2" fill="#fff"/><rect x="13" y="30" width="14" height="4" rx="2" fill="#fff"/></svg>
+<nav id="nv"><button data-v="dash" class="on" data-tip="Dashboard" aria-label="Dashboard"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><span>Dashboard</span></button><button data-v="brg" data-tip="Barang" aria-label="Barang"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg><span>Barang</span></button><button data-v="trx" data-tip="Transaksi" aria-label="Transaksi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h12l-3-3M17 17H5l3 3"/></svg><span>Transaksi</span></button><button data-v="klm" data-tip="Klaim" aria-label="Klaim"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8l-5-5z"/><path d="M14 3v5h5M9 14l2 2 4-4"/></svg><span>Klaim</span></button><button data-v="lap" data-tip="Laporan" aria-label="Laporan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Laporan</span></button></nav>
 </aside>
 <main>
-<header><h1 id="ttl"><b>Dashboard</b></h1><span id="st" class="mu"></span><button id="rf">Muat ulang</button></header>
+<header>
+<div class="ht"><div class="mu" id="brand">ATK Kantor</div><h1 id="ttl">Dashboard</h1><p class="sub" id="sub">Ringkasan stok dan pemakaian</p></div>
+<div class="hr"><div class="pinbox"><label>PIN admin</label><input id="pin" type="password" autocomplete="off" placeholder="PIN admin"></div><span id="st"></span><button id="rf">Muat ulang</button></div>
+</header>
 
 <section id="v-dash">
-<div class="grid g4" style="margin-bottom:12px" id="kpi"></div>
-<div class="grid g2">
-<div class="card"><h3>Pemakaian per divisi (30 hari)</h3><div id="dv-ch"></div></div>
-<div class="card"><h3>Perlu restock</h3><div id="rs-ls"></div></div>
+<div id="kpi"></div>
+<div class="grid g21">
+<div class="card"><h3>Aktivitas terbaru</h3><p class="cap">Pengambilan dan barang masuk</p><div id="ak"></div></div>
+<div class="card"><div class="row sp" style="flex-wrap:wrap;margin-bottom:6px"><div><h3>Pemakaian per divisi</h3><p class="cap" id="dcap" style="margin:0"></p></div><div class="seg" id="pp"><button data-p="7">7 hari</button><button data-p="30" class="on">30 hari</button><button data-p="0">Semua</button></div></div><div id="dv-ch"></div></div>
 </div>
-<div class="card"><h3>Aktivitas terbaru</h3><div class="tw" id="ak"></div></div>
+<div class="card"><h3>Perlu restock</h3><p class="cap">Barang yang stoknya sudah di bawah atau sama dengan batas minimal</p><div id="rs-ls"></div></div>
 </section>
 
 <section id="v-trx" hidden>
@@ -56,7 +58,7 @@
 </section>
 
 <section id="v-brg" hidden>
-<div class="row" style="margin-bottom:10px"><input id="bq" placeholder="Cari nama atau kode" style="margin:0"><select id="bk" style="margin:0;width:auto"></select></div>
+<div class="row" style="margin-bottom:10px"><input id="bq" placeholder="Cari nama atau kode" style="margin:0"><select id="bk" style="margin:0;width:auto"></select><button id="lb">Cetak label QR</button></div>
 <div class="card tw" id="bl"></div>
 <div class="grid g2">
 <div class="card">
@@ -69,11 +71,12 @@
 <button class="pri" id="sv" style="width:100%">Simpan barang</button>
 </div>
 <div class="card">
-<h3>Impor banyak barang</h3>
-<div class="mu" style="margin-bottom:6px">Satu baris satu barang: kode,nama,kategori,satuan,stok,minimal,lokasi,harga</div>
-<textarea id="im" rows="6" placeholder="ATK001,Pulpen hitam,Alat tulis,pcs,50,10,Rak A1,3500"></textarea>
-<label>Atau pilih file JSON (contoh: data/barang-awal.json)</label><input id="ij" type="file" accept="application/json">
-<button class="pri" id="ib" style="width:100%">Impor dari teks</button>
+<h3>Impor dari Excel</h3>
+<div class="mu" style="margin-bottom:10px">Unduh template, isi di Excel (kolom Kode, Nama, Kategori, Satuan, Stok, Minimal, Lokasi, Harga), lalu pilih file .xlsx di sini. Kode yang sudah ada akan diperbarui.</div>
+<button id="tp" style="margin-bottom:12px">Unduh template Excel</button>
+<label>File Excel (.xlsx)</label><input id="ix" type="file" accept=".xlsx,.xls">
+<div class="mu" id="xi" style="margin-bottom:10px"></div>
+<button class="pri" id="ib" style="width:100%" disabled>Impor ke database</button>
 </div>
 </div>
 </section>
@@ -88,18 +91,21 @@
 <div class="mu">Laporan memakai 1.000 transaksi terakhir.</div>
 </section>
 <section id="v-klm" hidden>
-<div class="card noprint"><div class="grid g3" style="gap:8px">
+<div class="card noprint" id="kctl"><div class="grid g3" style="gap:8px">
 <div><label>Bulan</label><input id="km" type="month"></div>
 <div><label>Periode</label><select id="kq"><option value="1">Periode 1 (tanggal 1–15)</option><option value="2">Periode 2 (tanggal 16–akhir bulan)</option></select></div>
-<div><label>&nbsp;</label><div class="row"><button id="kb" class="pri">Buat laporan</button><button id="kc">Cetak / PDF</button></div></div>
+<div><label>&nbsp;</label><div class="row"><button id="kb" class="pri">Buat laporan</button></div></div>
 <div><label>Mengetahui (Manajer Unit Transportasi)</label><input id="kn1" value="Wahyu Saktiaji, S.E"></div>
 <div><label>Mengajukan (Staff Keuangan)</label><input id="kn2" value="Dwi Fitriyani"></div></div></div>
 <div class="card noprint tw" id="kl2"></div>
+<div class="row sp noprint" id="dbar" hidden style="margin-bottom:14px"><button id="kback">‹ Kembali</button><button class="pri" id="kprint">Cetak / PDF</button></div>
 <div id="doc" hidden></div>
 </section>
 </main></div>
 <datalist id="kat"></datalist><datalist id="sat"></datalist>
 <div id="toast"></div>
 
+<script src="js/xlsx.mini.min.js"></script>
+<script src="js/fx.js"></script>
 <script src="js/app.js"></script>
 </body></html>

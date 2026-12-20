@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="id"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f3b44">
+<title>Label QR ATK</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/label.css">
+</head>
+<body>
+<div class="app" style="max-width:1000px">
+<aside><div class="brand"><svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="24" fill="#2cb5a8"/><rect x="13" y="14" width="22" height="4" rx="2" fill="#fff"/><rect x="13" y="22" width="22" height="4" rx="2" fill="#fff"/><rect x="13" y="30" width="14" height="4" rx="2" fill="#fff"/></svg><div id="brand"><b>ATK Kantor</b><span>Label QR</span></div></div></aside>
+<main>
+<header><h1><b>Label</b> QR</h1></header>
+<div class="card noprint">
+<div class="mu" style="margin-bottom:10px">Cetak lalu tempel di rak atau lemari. Karyawan cukup scan dengan kamera HP, form langsung terbuka dengan barang yang sudah terpilih.</div>
+<div class="row"><input id="lq" placeholder="Filter nama atau kode barang" style="margin:0"><button class="pri" id="lp">Cetak</button></div>
+<div class="mu" id="ct" style="margin-top:10px"></div>
+</div>
+<div id="lg" class="lg"></div>
+</main></div>
+<script src="js/fx.js"></script>
+<script src="js/qrcode.js"></script>
+<script src="js/label.js"></script>
+</body></html>
