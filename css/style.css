@@ -145,6 +145,15 @@ video{display:block;width:100%;max-height:250px;background:#000;border-radius:22
 
 td a{color:var(--teal);font-weight:500;text-decoration:none}td a:hover{text-decoration:underline}
 
+/* Form barang masuk dan jendela ubah */
+.nline{padding:12px 14px;margin-bottom:12px;border-radius:20px;background:rgba(255,255,255,.55);border:1px solid var(--edge)}
+.nline .sub{padding:11px 4px;font-weight:600}
+.nhint{margin:-6px 4px 12px;font-size:12px}
+.modal{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:16px;background:rgba(20,39,46,.45);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.modal .card{width:100%;max-width:440px;margin:0;background:rgba(255,255,255,.94);max-height:92vh;overflow:auto}
+.modal:not([hidden]) .card{animation:tilein .4s var(--spring) both}
+.pbrk{page-break-before:always;margin-top:26px}
+
 /* Laporan format Excel (kertas putih) */
 .paper{background:#fff;color:#000;padding:22px;margin-bottom:16px;font:12px/1.35 Calibri,Arial,Helvetica,sans-serif;border:1px solid var(--ln);border-radius:12px;overflow-x:auto}
 .paper h2{margin:0 0 12px;text-align:center;font:700 15px/1.3 Calibri,Arial,Helvetica,sans-serif;text-transform:uppercase}
