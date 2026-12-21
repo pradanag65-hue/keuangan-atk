@@ -321,10 +321,12 @@ function klm(f){
   if(!$('#km').value)$('#km').value=ymd(Date.now()).slice(0,7);
   const L=lst(),seen={};
   klm.tot=()=>{let k=0,t=0;L.forEach(l=>{const q=ql(l);k+=q*l.harga;t+=(l.qty-q)*l.harga});return 'Diklaim '+rp(k)+', tidak diklaim '+rp(t)};
+  const gulir=$('#kl2 .tw')?.scrollTop||0;
   $('#kl2').innerHTML=`<div class="row sp" style="margin-bottom:10px;flex-wrap:wrap"><h3 style="margin:0">Konfirmasi klaim periode ${periode().txt}</h3><div class="row"><button data-all="1">Klaim semua</button><button data-all="0">Tidak klaim semua</button></div></div><div class="mu" id="ksum" style="margin-bottom:8px">${klm.tot()}</div>`+
-    tbl(['Tanggal','Barang','Qty beli','Harga','Qty klaim','Tidak diklaim','Nilai klaim',''],L.map(l=>{const q=ql(l),first=!seen[l.nota];seen[l.nota]=1;
-      return [dm(l.tanggal),esc(l.ket),l.qty+(l.satuan?' '+esc(l.satuan):''),rp(l.harga),`<input type="number" min="0" max="${l.qty}" value="${q}" data-k="${esc(l.id)}" style="width:76px;margin:0">`,String(l.qty-q),rp(q*l.harga),first?`<button data-u="${esc(l.nota)}">Ubah nota</button> <button data-n="${esc(l.nota)}">Hapus nota</button>`:'']}),[2,3,5,6])+
+    '<div class="tw">'+tbl(['Tanggal','Barang','Qty beli','Harga','Qty klaim','Tidak diklaim','Nilai klaim',''],L.map(l=>{const q=ql(l),first=!seen[l.nota];seen[l.nota]=1;
+      return [dm(l.tanggal),esc(l.ket),l.qty+(l.satuan?' '+esc(l.satuan):''),rp(l.harga),`<input type="number" min="0" max="${l.qty}" value="${q}" data-k="${esc(l.id)}" style="width:76px;margin:0">`,String(l.qty-q),rp(q*l.harga),first?`<button data-u="${esc(l.nota)}">Ubah nota</button> <button data-n="${esc(l.nota)}">Hapus nota</button>`:'']}),[2,3,5,6])+'</div>'+
     `<div class="row" style="margin-top:12px"><button class="pri" id="ksv">Simpan konfirmasi</button></div>`;
+  $('#kl2 .tw').scrollTop=gulir;
 }
 $('#km').onchange=$('#kq').onchange=()=>klm(true);
 $('#kl2').oninput=e=>{const k=e.target.dataset.k;if(!k)return;const l=beli.find(x=>x.id===k);ed[k]=Math.max(0,Math.min(l.qty,parseFloat(e.target.value)||0));$('#ksum').textContent=klm.tot()};

@@ -4,9 +4,9 @@
   --teal:#1f8f9a; --teal2:#2cb5a8; --dk:#1f3b44; --dk2:#14272e;
   --or:#f0683f; --or2:#f79a52; --vi:#8f6fe0; --vi2:#c27ae3; --bl:#3b82c4; --bl2:#62b0e0; --gn:#2fa66a;
   --glass:rgba(255,255,255,.5); --glass2:rgba(255,255,255,.66); --edge:rgba(255,255,255,.75);
-  --disp:"Poppins","Segoe UI",system-ui,-apple-system,sans-serif;
-  --txt:"Poppins","Segoe UI",system-ui,-apple-system,sans-serif;
-  --lap:"Arimo",Arial,"Helvetica Neue",Helvetica,sans-serif;
+  --disp:"Arimo",Arial,"Liberation Sans",Helvetica,sans-serif;
+  --txt:"Arimo",Arial,"Liberation Sans",Helvetica,sans-serif;
+  --lap:"Arimo",Arial,"Liberation Sans",Helvetica,sans-serif;
   --ease:cubic-bezier(.2,.8,.2,1); --spring:cubic-bezier(.34,1.56,.64,1);
   color-scheme:light;
 }
@@ -139,10 +139,17 @@ main>section>.grid{margin-bottom:16px}
 
 /* Tabel */
 table{width:100%;border-collapse:collapse;font-size:13px}
-th{text-align:left;padding:8px 10px;font-weight:500;font-size:12px;color:var(--mu);border-bottom:1px solid var(--ln);white-space:nowrap}
+th{text-align:left;padding:8px 10px;font-weight:700;font-size:12px;color:var(--mu);border-bottom:1px solid var(--ln);white-space:nowrap}
 td{padding:11px 10px;border-bottom:1px solid var(--ln);white-space:nowrap}
 tbody tr{transition:background .2s}tbody tr:hover td{background:rgba(255,255,255,.55)}
 td.n,th.n{text-align:right}
+
+/* Data banyak digulir di dalam kotaknya, halaman tidak memanjang */
+#tr,#bl,#lr,#lp,#kl2 .tw{max-height:min(62vh,560px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+#tr thead,#bl thead,#lr thead,#lp thead,#kl2 thead{position:sticky;top:0;z-index:2}
+#bl thead,#lr thead{top:-20px}
+#lp thead{top:-22px}
+#tr th,#bl th,#lr th,#kl2 th{background:#eef4f5;box-shadow:inset 0 -1px 0 var(--ln)}
 
 /* Lencana */
 .tag{display:inline-block;font:600 11.5px/1 var(--txt);padding:5px 10px;border-radius:999px;background:var(--dk);color:#fff}
@@ -228,6 +235,8 @@ main>section:not([hidden])>*:nth-child(4){animation-delay:.21s}main>section:not(
   .tx{grid-template-columns:40px 1fr auto}.ts{display:none}.tm .ago{display:block;font-size:11px;color:var(--mu)}
 }
 @media print{
+  #tr,#bl,#lr,#lp,#kl2 .tw{max-height:none!important;overflow:visible!important}
+  #tr thead,#bl thead,#lr thead,#lp thead,#kl2 thead{position:static}
   body{background:#fff;padding:0}
   .app{box-shadow:none;border:0;border-radius:0;min-height:0;padding:0;backdrop-filter:none;background:none;display:block}
   aside,header,.noprint{display:none!important}
