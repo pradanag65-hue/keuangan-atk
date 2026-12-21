@@ -1,236 +1,151 @@
-/* ATK Kantor — gaya kaca (glassmorphism) di atas gradasi teal, rail gelap, tile gradien */
-:root{
-  --ink:#1b3640; --mu:#738a91; --ln:rgba(40,80,92,.12);
-  --teal:#1f8f9a; --teal2:#2cb5a8; --dk:#1f3b44; --dk2:#14272e;
-  --or:#f0683f; --or2:#f79a52; --vi:#8f6fe0; --vi2:#c27ae3; --bl:#3b82c4; --bl2:#62b0e0; --gn:#2fa66a;
-  --glass:rgba(255,255,255,.5); --glass2:rgba(255,255,255,.66); --edge:rgba(255,255,255,.75);
-  --disp:"Poppins","Segoe UI",system-ui,-apple-system,sans-serif;
-  --txt:"Poppins","Segoe UI",system-ui,-apple-system,sans-serif;
-  --lap:"Arimo",Arial,"Helvetica Neue",Helvetica,sans-serif;
-  --ease:cubic-bezier(.2,.8,.2,1); --spring:cubic-bezier(.34,1.56,.64,1);
-  color-scheme:light;
-}
-*{box-sizing:border-box}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;min-height:100vh;padding:calc(22px + env(safe-area-inset-top,0px)) 22px 22px;color:var(--ink);font:14px/1.5 var(--txt);font-variant-numeric:tabular-nums;
-  background:radial-gradient(900px 600px at 88% 8%,#6fa2b3 0%,transparent 62%),radial-gradient(800px 600px at 8% 95%,#a8d8d1 0%,transparent 60%),linear-gradient(135deg,#dde6e6 0%,#bcd2d6 50%,#8fb8c3 100%) fixed}
-:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+<!doctype html>
+<html lang="id"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f3b44">
+<title>ATK Kantor</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&family=Arimo:wght@400;700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="app has-rail">
+<aside class="rail">
+<svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="24" fill="#2cb5a8"/><rect x="13" y="14" width="22" height="4" rx="2" fill="#fff"/><rect x="13" y="22" width="22" height="4" rx="2" fill="#fff"/><rect x="13" y="30" width="14" height="4" rx="2" fill="#fff"/></svg>
+<nav id="nv"><button data-v="dash" class="on" data-tip="Dashboard" aria-label="Dashboard"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><span>Dashboard</span></button><button data-v="brg" data-tip="Barang" aria-label="Barang"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg><span>Barang</span></button><button data-v="trx" data-tip="Transaksi" aria-label="Transaksi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h12l-3-3M17 17H5l3 3"/></svg><span>Transaksi</span></button><button data-v="klm" data-tip="Klaim" aria-label="Klaim"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8l-5-5z"/><path d="M14 3v5h5M9 14l2 2 4-4"/></svg><span>Klaim</span></button><button data-v="lap" data-tip="Laporan" aria-label="Laporan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Laporan</span></button></nav>
+</aside>
+<main>
+<header>
+<div class="ht"><div class="mu" id="brand">ATK Kantor</div><h1 id="ttl">Dashboard</h1><p class="sub" id="sub">Ringkasan stok dan pemakaian</p></div>
+<div class="hr"><div class="pinbox"><label>PIN admin</label><input id="pin" type="password" autocomplete="off" placeholder="PIN admin"></div><span id="st"></span><button id="rf">Muat ulang</button></div>
+</header>
 
-/* Wadah kaca */
-.app{position:relative;display:flex;flex-direction:column;gap:16px;max-width:1240px;min-height:calc(100vh - 44px);margin:0 auto;padding:16px;border-radius:38px;background:rgba(255,255,255,.36);border:1px solid var(--edge);box-shadow:0 24px 60px rgba(30,70,85,.2),inset 0 1px 0 rgba(255,255,255,.7);backdrop-filter:blur(24px) saturate(1.25);-webkit-backdrop-filter:blur(24px) saturate(1.25)}
-.app.has-rail{display:grid;grid-template-columns:78px 1fr;gap:18px;align-items:stretch}
-main{min-width:0;padding:10px 12px 40px}
+<section id="v-dash">
+<div id="kpi"></div>
+<div class="grid g21">
+<div class="card"><h3>Aktivitas terbaru</h3><p class="cap">Pengambilan dan barang masuk</p><div id="ak"></div></div>
+<div class="card"><div class="row sp" style="flex-wrap:wrap;margin-bottom:6px"><div><h3>Pemakaian per divisi</h3><p class="cap" id="dcap" style="margin:0"></p></div><div class="seg" id="pp"><button data-p="7">7 hari</button><button data-p="30" class="on">30 hari</button><button data-p="0">Semua</button></div></div><div id="dv-ch"></div></div>
+</div>
+<div class="card"><h3>Perlu restock</h3><p class="cap">Barang yang stoknya sudah di bawah atau sama dengan batas minimal</p><div id="rs-ls"></div></div>
+</section>
 
-/* Bilah atas sederhana (halaman karyawan dan label) */
-aside{display:flex;align-items:center;padding:6px 12px}
-.brand{display:flex;align-items:center;gap:12px}
-.logo{width:42px;height:42px;flex:none}
-.brand b{display:block;font-weight:600;font-size:18px;line-height:1.1}
-.brand span{display:block;font-size:12px;color:var(--mu)}
+<section id="v-trx" hidden>
+<div class="seg" id="tm" style="margin-bottom:16px"><button data-m="masuk" class="on">Barang masuk</button><button data-m="keluar">Barang keluar</button></div>
+<div id="p2" style="max-width:860px">
+<div class="card" id="nb" hidden style="border-color:rgba(240,104,63,.55)">
+<div class="row sp" style="flex-wrap:wrap"><div><div class="b">Mengubah nota yang sudah tersimpan</div><div class="mu" id="nbi"></div></div><button id="nbatal">Batal ubah</button></div>
+</div>
+<div class="card">
+<h3>1. Info nota</h3><p class="cap">Isi sesuai nota belanja.</p>
+<div class="grid g2" style="gap:12px"><div><label>Tanggal nota</label><input id="nt" type="date"></div><div><label>Toko atau supplier</label><input id="ntk" placeholder="Contoh: Toko Maju"></div></div>
+</div>
+<div class="card">
+<h3>2. Barang yang dibeli</h3><p class="cap">Ketik nama atau kode barang, lalu pilih dari saran yang muncul. Harga terisi otomatis, tinggal sesuaikan. Barang belum ada? Daftarkan dulu di menu Barang.</p>
+<datalist id="dlb"></datalist>
+<div id="nl"></div>
+<button id="na">+ Tambah barang</button>
+</div>
+<div class="card">
+<h3>3. Biaya lain <span class="mu">(opsional)</span></h3><p class="cap">Contoh: jilid laporan, ongkos kirim.</p>
+<div id="nx2"></div>
+<button id="nx">+ Tambah biaya lain</button>
+</div>
+<div class="card">
+<h3>4. Foto nota dan barang <span class="mu">(opsional)</span></h3><p class="cap">Dipakai sebagai lampiran laporan klaim. Tanggal, jam, dan lokasi ditempel otomatis di foto.</p>
+<div class="row" style="margin-bottom:8px"><button id="fc1">Ambil foto</button><button id="ff">Pilih file</button><input id="ffile" type="file" accept="image/*" hidden></div>
+<div id="cw" hidden><video id="cv" playsinline muted></video><div class="row" style="margin-top:6px"><button id="cj" class="pri" style="flex:1">Jepret</button><button id="cx">Batal</button></div></div>
+<div id="fph" class="row" style="flex-wrap:wrap;margin:8px 0"></div>
+</div>
+<div class="card">
+<h3>Ringkasan</h3>
+<div id="nsum" style="margin:6px 0 10px"></div>
+<p class="cap">Setelah disimpan, stok bertambah dan nota masuk ke menu Klaim untuk dikonfirmasi.</p>
+<button class="pri" id="nsv" style="width:100%">Simpan nota dan tambah stok</button>
+</div>
+</div>
+<div id="p1" hidden>
+<div class="card row sp" style="flex-wrap:wrap">
+<div><div class="b">Form pengambilan karyawan</div><div class="mu">Bagikan tautan ini ke karyawan. Mereka hanya melihat form scan dan foto.</div></div>
+<div class="row"><button id="bo">Buka form</button><button id="cl">Salin tautan</button></div>
+</div>
+<iframe id="kf" title="Form barang keluar" allow="camera; geolocation" data-src="ambil.html?embed=1" style="display:block;width:100%;min-height:620px;border:0;background:transparent"></iframe>
+</div>
+<div class="card" id="tl">
+<div class="row sp" style="flex-wrap:wrap;margin-bottom:10px"><div><h3 style="margin:0">Riwayat transaksi</h3><p class="cap" style="margin:0">Barang masuk dan keluar yang sudah dicatat</p></div>
+<div class="seg" id="tf"><button data-f="" class="on">Semua</button><button data-f="masuk">Masuk</button><button data-f="keluar">Keluar</button></div></div>
+<input id="tq" placeholder="Cari barang, nama pengambil, atau bagian" style="margin-top:0">
+<div class="tw" id="tr"></div>
+<div class="row" style="justify-content:center;margin-top:12px"><button id="tmore" hidden>Tampilkan lebih banyak</button></div>
+</div>
+</section>
 
-/* Rail samping gelap */
-aside.rail{flex-direction:column;justify-content:flex-start;gap:6px;padding:20px 0;border-radius:34px;background:linear-gradient(180deg,var(--dk) 0%,var(--dk2) 100%);box-shadow:0 14px 34px rgba(20,39,46,.35)}
-.rail .logo{width:44px;height:44px;margin-bottom:22px}
-#nv{display:flex;flex-direction:column;align-items:center;gap:14px}
-#nv button{position:relative;display:grid;place-items:center;width:46px;height:46px;padding:0;border:0;border-radius:50%;background:transparent;color:#a9bdc3;cursor:pointer;transition:transform .35s var(--spring),background .25s,color .25s,box-shadow .25s}
-#nv button svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .35s var(--spring)}
-#nv button span{display:none}
-#nv button:hover{color:#fff;background:rgba(255,255,255,.1);transform:translateY(-2px)}
-#nv button:hover svg{transform:scale(1.14) rotate(-4deg)}
-#nv button.on{background:#fff;color:var(--dk);box-shadow:0 8px 20px rgba(0,0,0,.28);transform:scale(1.08)}
-#nv button[data-tip]:hover::after{content:attr(data-tip);position:absolute;left:calc(100% + 12px);top:50%;transform:translateY(-50%);white-space:nowrap;padding:6px 11px;border-radius:10px;background:var(--dk2);color:#fff;font-size:12px;font-weight:500;pointer-events:none;animation:pop .18s var(--ease) both;z-index:9}
+<section id="v-brg" hidden>
+<div class="row" style="margin-bottom:10px"><input id="bq" placeholder="Cari nama atau kode" style="margin:0"><select id="bk" style="margin:0;width:auto"></select><button id="lb">Cetak label QR</button></div>
+<div class="card tw" id="bl"></div>
+<div class="grid g2">
+<div class="card">
+<h3>Tambah atau ubah barang</h3>
+<label>Kode (sama dengan barcode)</label><input id="fk">
+<label>Nama barang</label><input id="fn">
+<div class="grid g2" style="gap:8px"><div><label>Kategori</label><select id="fc"></select><input id="fcn" hidden placeholder="Nama kategori baru" style="margin-top:-4px"></div><div><label>Lokasi</label><input id="fl" placeholder="Rak A1"></div></div>
+<div class="grid g3" style="gap:8px"><div><label>Satuan</label><input id="fs" list="sat" placeholder="pcs"></div><div><label>Stok</label><input id="ft" type="number" min="0"></div><div><label>Minimal</label><input id="fm" type="number" min="0"></div></div>
+<label>Harga satuan (Rp)</label><input id="fh" type="number" min="0">
+<button class="pri" id="sv" style="width:100%">Simpan barang</button>
+</div>
+<div class="card">
+<h3>Impor dari Excel</h3>
+<div class="mu" style="margin-bottom:10px">Unduh template, isi di Excel (kolom Kode, Nama, Kategori, Satuan, Stok, Minimal, Lokasi, Harga), lalu pilih file .xlsx di sini. Kode yang sudah ada akan diperbarui.</div>
+<button id="tp" style="margin-bottom:12px">Unduh template Excel</button>
+<label>File Excel (.xlsx)</label><input id="ix" type="file" accept=".xlsx,.xls">
+<div class="mu" id="xi" style="margin-bottom:10px"></div>
+<button class="pri" id="ib" style="width:100%" disabled>Impor ke database</button>
+</div>
+</div>
+</section>
 
-/* Ikon: bayangan tipis agar terlihat hidup */
-.logo{filter:drop-shadow(0 2px 3px rgba(20,60,70,.35))}
-#nv button svg{filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.45))}
-#nv button:hover svg{filter:drop-shadow(0 2px 3px rgba(0,0,0,.55))}
-#nv button.on svg{filter:drop-shadow(0 1px 1px rgba(20,39,46,.28))}
-.ti{box-shadow:0 2px 6px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.3)}
-.ti svg{filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.35))}
-.av{box-shadow:0 2px 6px rgba(20,50,60,.25)}
+<section id="v-lap" hidden>
+<div class="card noprint">
+<div class="grid" style="gap:10px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))">
+<div><label>Jenis laporan</label><select id="lj"><option value="bln">Rekap penggunaan ATK (bulanan)</option><option value="klr">Data barang keluar (gabungan)</option><option value="pdv">Laporan per divisi (format barang keluar)</option><option value="div">Ringkasan per divisi</option><option value="brg">Ringkasan per barang</option><option value="mut">Mutasi (semua transaksi)</option></select></div>
+<div id="lbx"><label>Bulan</label><input id="lbn" type="month"></div>
+<div id="ldx" hidden><label>Dari tanggal</label><input id="l1" type="date"></div>
+<div id="lsx" hidden><label>Sampai tanggal</label><input id="l2" type="date"></div>
+<div id="lvx" hidden><label>Divisi</label><select id="lv"></select></div>
+<div><label>&nbsp;</label><div class="row"><button id="ex">Unduh Excel</button><button id="pr">Cetak</button></div></div>
+</div></div>
+<div class="mu noprint" id="lstat" style="margin:-4px 6px 14px"></div>
+<div id="lp" class="paper" hidden></div>
+<div class="card tw" id="lr" hidden></div>
+</section>
+<section id="v-klm" hidden>
+<div class="card noprint" id="kctl"><div class="grid g3" style="gap:8px">
+<div><label>Bulan</label><input id="km" type="month"></div>
+<div><label>Periode</label><select id="kq"><option value="1">Periode 1 (tanggal 1–15)</option><option value="2">Periode 2 (tanggal 16–akhir bulan)</option></select></div>
+<div><label>&nbsp;</label><div class="row"><button id="kb" class="pri">Buat laporan</button></div></div>
+<div><label>Mengetahui (Manajer Unit Transportasi)</label><input id="kn1" value="Wahyu Saktiaji, S.E"></div>
+<div><label>Mengajukan (Staff Keuangan)</label><input id="kn2" value="Dwi Fitriyani"></div></div></div>
+<div class="card noprint tw" id="kl2"></div>
+<div class="row sp noprint" id="dbar" hidden style="margin-bottom:14px"><button id="kback">‹ Kembali</button><button class="pri" id="kprint">Cetak / PDF</button></div>
+<div id="doc" hidden></div>
+</section>
+</main></div>
+<datalist id="kat"></datalist><datalist id="sat"></datalist>
+<div id="md" class="modal" hidden>
+<div class="card">
+<h3>Ubah pengambilan</h3><p class="cap" id="mdi"></p>
+<label>Jumlah</label><input id="mq" type="number" min="1" inputmode="numeric">
+<label>Nama pengambil</label><input id="mn">
+<label>Bagian</label><select id="mv"></select>
+<label>Keperluan</label><input id="mk">
+<div class="row" style="justify-content:flex-end"><button id="mc">Batal</button><button class="pri" id="ms">Simpan perubahan</button></div>
+</div>
+</div>
+<div id="toast"></div>
 
-/* Judul halaman */
-header{display:flex;align-items:flex-end;flex-wrap:wrap;gap:12px;margin-bottom:20px}
-.ht{flex:1;min-width:200px}
-h1{margin:0;font-weight:600;font-size:28px;line-height:1.15;letter-spacing:-.3px}
-.sub{margin:2px 0 0;font-size:13px;color:var(--mu)}
-.hr{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-#st{font-size:12px;color:var(--mu)}
-h3{margin:0 0 4px;font-weight:600;font-size:17px;line-height:1.3}
-.cap{margin:0 0 14px;font-size:12.5px;color:var(--mu)}
-.pinbox{position:relative;width:150px}
-.pinbox label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
-.pinbox input{margin:0;padding-left:38px;background:var(--glass2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23738a91' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='11' width='16' height='10' rx='3'/%3E%3Cpath d='M8 11V8a4 4 0 018 0v3'/%3E%3C/svg%3E") 13px center/18px no-repeat}
-
-/* Formulir */
-label{display:block;margin:2px 4px 0;font-size:12.5px;color:var(--mu)}
-input,select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--glass2);border:1px solid var(--edge);border-radius:16px;padding:11px 15px;margin:4px 0 12px;box-shadow:inset 0 1px 2px rgba(30,70,85,.06);transition:border-color .2s,box-shadow .25s,background .2s,transform .25s var(--ease)}
-textarea{border-radius:18px}
-input::placeholder,textarea::placeholder{color:#97a8ad}
-input:focus,select:focus,textarea:focus{outline:0;background:#fff;border-color:var(--teal2);box-shadow:0 0 0 4px rgba(44,181,168,.18);transform:translateY(-1px)}
-input[type=file]{padding:9px 13px}
-
-/* Tombol */
-button{position:relative;overflow:hidden;white-space:nowrap;font:500 13.5px/1 var(--txt);color:var(--ink);background:var(--glass2);border:1px solid var(--edge);border-radius:14px;padding:11px 17px;cursor:pointer;box-shadow:0 2px 8px rgba(30,70,85,.08);transition:transform .25s var(--spring),box-shadow .25s,background .2s,color .2s}
-button:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(30,70,85,.16);background:#fff}
-button:active{transform:translateY(0) scale(.95);box-shadow:0 2px 6px rgba(30,70,85,.12)}
-button.pri{color:#fff;font-weight:600;border:0;padding:13px 24px;border-radius:16px;background:linear-gradient(135deg,var(--teal2),var(--teal));background-size:160% 160%;background-position:0 0;box-shadow:0 10px 22px rgba(31,143,154,.36);transition:transform .25s var(--spring),box-shadow .25s,background-position .5s var(--ease)}
-button.pri:hover{background-position:100% 100%;box-shadow:0 14px 28px rgba(31,143,154,.45)}
-button.on{background:var(--dk);color:#fff;border-color:var(--dk)}
-button:disabled{opacity:.55;pointer-events:none}
-td button{padding:7px 12px;font-size:12.5px;border-radius:11px}
-.rpl{position:absolute;border-radius:50%;background:rgba(255,255,255,.55);transform:scale(0);animation:ripple .6s var(--ease) forwards;pointer-events:none}
-button:not(.pri):not(.on) .rpl{background:rgba(31,143,154,.22)}
-.seg{display:inline-flex;gap:2px;padding:4px;border-radius:999px;background:var(--glass);border:1px solid var(--edge)}
-.seg button{padding:7px 14px;border:0;border-radius:999px;background:transparent;box-shadow:none;font-size:12.5px;color:var(--mu)}
-.seg button:hover{transform:none;box-shadow:none;background:rgba(255,255,255,.6)}
-.seg button.on{background:#fff;color:var(--ink);box-shadow:0 4px 12px rgba(30,70,85,.14)}
-
-/* Panel kaca */
-.card{background:var(--glass);border:1px solid var(--edge);border-radius:28px;padding:20px 22px;margin-bottom:16px;box-shadow:0 10px 30px rgba(30,70,85,.09),inset 0 1px 0 rgba(255,255,255,.6);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
-.grid{display:grid;gap:16px}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g21{grid-template-columns:1.15fr 1fr}.g4{grid-template-columns:repeat(4,1fr)}
-.grid>.card{margin-bottom:0}
-main>section>.grid{margin-bottom:16px}
-.row{display:flex;gap:10px;align-items:center}.sp{justify-content:space-between}
-.row>input,.row>select{margin:4px 0}
-.mu{color:var(--mu);font-size:12.5px}.b{font-weight:600}
-.tw{overflow-x:auto}
-
-/* Tile gradien (ringkasan dashboard) */
-#kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:16px}
-.tile{position:relative;overflow:hidden;padding:18px 18px 16px;border-radius:26px;color:#fff;box-shadow:0 14px 28px rgba(30,70,85,.2);transition:transform .35s var(--spring),box-shadow .3s}
-.tile:hover{transform:translateY(-5px) scale(1.015);box-shadow:0 20px 38px rgba(30,70,85,.28)}
-.tile::after{content:"";position:absolute;right:-30px;top:-30px;width:110px;height:110px;border-radius:50%;background:rgba(255,255,255,.16)}
-.t1{background:linear-gradient(135deg,var(--teal2),var(--teal))}.t2{background:linear-gradient(135deg,var(--vi),var(--vi2))}
-.t3{background:linear-gradient(135deg,var(--or2),var(--or))}.t4{background:linear-gradient(135deg,var(--bl2),var(--bl))}
-.ti{display:grid;place-items:center;width:38px;height:38px;margin-bottom:14px;border-radius:13px;background:rgba(255,255,255,.24)}
-.ti svg{width:19px;height:19px;fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.tn{font-weight:600;font-size:clamp(20px,2.3vw,28px);line-height:1.1;white-space:nowrap}
-.tl{margin-top:4px;font-size:12.5px;opacity:.9}
-
-/* Daftar aktivitas */
-.tx{display:grid;grid-template-columns:42px 1fr auto auto;align-items:center;gap:12px;padding:10px 12px;margin:0 -12px;border-radius:18px;transition:background .2s,transform .25s var(--ease)}
-.tx:hover{background:rgba(255,255,255,.62);transform:translateX(4px)}
-.av{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;color:#fff;font-weight:600;font-size:13.5px}
-.tm b{display:block;font-weight:600;font-size:13.5px;line-height:1.25}.tm span{display:block;font-size:12px;color:var(--mu)}
-.ts{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mu);white-space:nowrap}
-.ts i{width:8px;height:8px;border-radius:50%;background:var(--gn);box-shadow:0 0 0 3px rgba(47,166,106,.18)}.ts.wn i{background:var(--or2);box-shadow:0 0 0 3px rgba(247,154,82,.22)}
-.amt{padding:6px 12px;border-radius:12px;background:rgba(255,255,255,.75);font-weight:600;font-size:13px;white-space:nowrap}
-.amt.pos{color:var(--gn)}.amt.neg{color:#d9553a}
-.tm .ago{display:none}
-
-/* Donat dan legenda */
-.dn{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
-.dn .ring{position:relative;width:176px;height:176px;flex:none}
-.dn svg{width:100%;height:100%}
-.dn .mid{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
-.dn .mid b{font-size:15px;font-weight:600}.dn .mid span{font-size:11.5px;color:var(--mu)}
-.seg-c{transform-origin:70px 70px}
-.draw .seg-c{animation:bloom .8s var(--ease) both;animation-delay:calc(var(--i)*110ms)}
-.lg{display:grid;gap:12px;flex:1;min-width:150px}
-.lgi i{display:block;width:30px;height:5px;margin-bottom:5px;border-radius:3px}
-.lgi b{display:block;font-weight:600;font-size:13px}.lgi span{font-size:12px;color:var(--mu)}
-.bar{height:8px;border-radius:999px;background:linear-gradient(90deg,var(--teal2),var(--teal));min-width:6px;transform-origin:left}
-.bar.gr{animation:grow .8s var(--ease) both}
-.rs{padding:12px 14px;border-radius:18px;background:rgba(255,255,255,.6);transition:transform .25s var(--spring),background .2s}
-.rs:hover{transform:translateY(-3px);background:#fff}
-.rs .bar{margin-top:8px;background:linear-gradient(90deg,var(--or2),var(--or))}
-.rsg{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
-
-/* Tabel */
-table{width:100%;border-collapse:collapse;font-size:13px}
-th{text-align:left;padding:8px 10px;font-weight:500;font-size:12px;color:var(--mu);border-bottom:1px solid var(--ln);white-space:nowrap}
-td{padding:11px 10px;border-bottom:1px solid var(--ln);white-space:nowrap}
-tbody tr{transition:background .2s}tbody tr:hover td{background:rgba(255,255,255,.55)}
-td.n,th.n{text-align:right}
-
-/* Lencana */
-.tag{display:inline-block;font:600 11.5px/1 var(--txt);padding:5px 10px;border-radius:999px;background:var(--dk);color:#fff}
-.tag.o{background:rgba(47,166,106,.16);color:#1d7a4b}.tag.w{background:rgba(247,154,82,.24);color:#a8541a}.tag.r{background:rgba(229,89,77,.18);color:#b3382d}
-
-video{display:block;width:100%;max-height:250px;background:#000;border-radius:22px}
-#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom,0px));width:calc(100% - 28px);max-width:460px;background:var(--dk);color:#fff;padding:13px 22px;border-radius:18px;display:none;z-index:99;text-align:center;font-weight:500;box-shadow:0 14px 34px rgba(20,39,46,.4)}
-#toast.show{animation:toast .45s var(--spring) both}
-[hidden]{display:none!important}
-
-td a{color:var(--teal);font-weight:500;text-decoration:none}td a:hover{text-decoration:underline}
-
-/* Form barang masuk dan jendela ubah */
-.nline{padding:12px 14px;margin-bottom:12px;border-radius:20px;background:rgba(255,255,255,.55);border:1px solid var(--edge)}
-.nline .sub{padding:11px 4px;font-weight:600}
-.nhint{margin:-6px 4px 12px;font-size:12px}
-.modal{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:16px;background:rgba(20,39,46,.45);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
-.modal .card{width:100%;max-width:440px;margin:0;background:rgba(255,255,255,.94);max-height:92vh;overflow:auto}
-.modal:not([hidden]) .card{animation:tilein .4s var(--spring) both}
-.pbrk{page-break-before:always;margin-top:26px}
-
-/* Laporan format Excel (kertas putih) */
-.paper{background:#fff;color:#000;padding:22px;margin-bottom:16px;font:12px/1.4 var(--lap);border:1px solid var(--ln);border-radius:12px;overflow-x:auto}
-.paper h2{margin:0 0 12px;text-align:center;font:700 15px/1.35 var(--lap);text-transform:uppercase}
-.paper table{border-collapse:collapse;width:100%;font-size:12px}
-.paper th,.paper td{border:1px solid #555;padding:3px 7px;color:#000;white-space:nowrap;background:none;font-weight:400}
-.paper th{font-weight:700;text-align:center;background:#f1f1f1}
-.paper td.n{text-align:right}.paper td.c{text-align:center}
-.paper tbody tr:hover td{background:none}
-
-/* Dokumen laporan (kertas putih) */
-#doc{background:#fff;color:#000;padding:26px;font:12px/1.4 var(--lap);border:1px solid var(--ln);border-radius:12px}
-#doc table{border:1px solid #555;font-size:12px}
-#doc th,#doc td{border:1px solid #555;color:#000;white-space:normal;padding:4px 7px;font-size:12px;background:none;font-weight:400}
-#doc th{font-weight:700;text-align:center;background:#f1f1f1}
-#doc tbody tr:hover td{background:none}
-#doc h2{text-align:center;margin:0;font:700 15px/1.35 var(--lap)}
-#doc .sg td{border:0;text-align:center}
-#doc .ph{display:inline-block;width:48%;vertical-align:top;margin:0 1% 10px;font-size:11px}
-#doc .ph img{width:100%;border:1px solid #000;min-height:80px}
-#lr table,#lr th,#lr td{font-family:var(--lap);font-size:12px}
-#lr th{font-weight:700}
-.pg{page-break-before:always}
-
-/* Gerak: halaman muncul bertahap */
-@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
-@keyframes pop{from{opacity:0;transform:translateY(-50%) translateX(-6px)}to{opacity:1;transform:translateY(-50%)}}
-@keyframes ripple{to{transform:scale(2.6);opacity:0}}
-@keyframes bloom{from{opacity:0;stroke-width:3;transform:scale(.86)}to{opacity:1;transform:none}}
-@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-@keyframes toast{from{opacity:0;transform:translate(-50%,24px) scale(.94)}to{opacity:1;transform:translate(-50%,0)}}
-@keyframes tilein{from{opacity:0;transform:translateY(22px) scale(.94)}to{opacity:1;transform:none}}
-main>section:not([hidden])>*,main>header,.app>main>#main>*,#done{animation:rise .6s var(--ease) both}
-main>section:not([hidden])>*:nth-child(2){animation-delay:.07s}main>section:not([hidden])>*:nth-child(3){animation-delay:.14s}
-main>section:not([hidden])>*:nth-child(4){animation-delay:.21s}main>section:not([hidden])>*:nth-child(5){animation-delay:.28s}
-.app>main>#main>*:nth-child(2){animation-delay:.07s}.app>main>#main>*:nth-child(3){animation-delay:.14s}
-.tile.in{animation:tilein .6s var(--spring) both;animation-delay:calc(var(--i)*80ms)}
-
-/* Form keluar tersemat di dalam menu Transaksi */
-.embed body{padding:0;background:none;min-height:0}
-.embed .app{max-width:none!important;min-height:0;margin:0;padding:0;border:0;background:none;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;border-radius:0}
-.embed aside,.embed main>header{display:none}
-.embed main{padding:0}
-
-@media(max-width:860px){
-  body{padding:calc(10px + env(safe-area-inset-top,0px)) 10px calc(96px + env(safe-area-inset-bottom,0px))}
-  .app{padding:10px;border-radius:30px;min-height:0;backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(255,255,255,.5)}
-  .app.has-rail{display:flex;gap:10px}
-  aside.rail{position:fixed;z-index:20;left:14px;right:14px;bottom:calc(12px + env(safe-area-inset-bottom,0px));flex-direction:row;justify-content:center;padding:8px 10px;border-radius:26px}
-  .rail .logo{display:none}
-  #nv{flex-direction:row;justify-content:space-around;width:100%;gap:4px}
-  #nv button{width:auto;flex:1;height:54px;border-radius:18px;grid-auto-flow:row;gap:2px;align-content:center}
-  #nv button span{display:block;font-size:10px;line-height:1}
-  #nv button svg{width:20px;height:20px}
-  #nv button.on{transform:translateY(-6px)}
-  #nv button[data-tip]:hover::after{display:none}
-  main{padding:8px 6px 30px}
-  h1{font-size:24px}
-  .pinbox{width:128px}
-  .g2,.g3,.g21{grid-template-columns:1fr}
-  #kpi{grid-template-columns:1fr 1fr;gap:12px}
-  .tile{padding:14px}.tn{font-size:20px}
-  .tx{grid-template-columns:40px 1fr auto}.ts{display:none}.tm .ago{display:block;font-size:11px;color:var(--mu)}
-}
-@media print{
-  body{background:#fff;padding:0}
-  .app{box-shadow:none;border:0;border-radius:0;min-height:0;padding:0;backdrop-filter:none;background:none;display:block}
-  aside,header,.noprint{display:none!important}
-  main{padding:0}#doc,.paper{padding:0;border:0;border-radius:0}
-}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+<script src="js/xlsx.mini.min.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/app.js"></script>
+</body></html>
