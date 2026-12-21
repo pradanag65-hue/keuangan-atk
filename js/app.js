@@ -40,6 +40,7 @@ document.querySelectorAll('#nv button').forEach(b=>b.onclick=()=>{
 });
 $('#rf').onclick=load;
 /* Dashboard */
+const jns=l=>l.tipe==='keluar'?{t:'Keluar',p:false}:l.tipe==='masuk'?{t:'Masuk',p:true}:l.tipe==='awal'?{t:'Stok awal',p:true}:{t:'Koreksi',p:l.qty>=0};
 let dp=30;
 const PAL=['#f0683f','#8f6fe0','#1fa39c','#3b82c4','#e0a82e','#8a9aa0'];
 const ICO={box:'<svg viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>',cash:'<svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="3"/><circle cx="12" cy="12" r="2.5"/></svg>',alert:'<svg viewBox="0 0 24 24"><path d="M12 4l9 16H3L12 4z"/><path d="M12 10v4M12 17h.01"/></svg>',out:'<svg viewBox="0 0 24 24"><path d="M7 7h12l-3-3M17 17H5l3 3"/></svg>'};
@@ -66,13 +67,24 @@ function dash(){
     const seg=e.map(([n,v],i)=>{const len=v/tot*C,gap=e.length>1?4:0,s=`<circle class="seg-c" style="--i:${i}" cx="70" cy="70" r="${R}" fill="none" stroke="${PAL[i]}" stroke-width="16" stroke-linecap="round" stroke-dasharray="${Math.max(len-gap,.5)} ${C}" stroke-dashoffset="${-off}"/>`;off+=len;return s}).join('');
     $('#dv-ch').innerHTML=`<div class="dn${an?' draw':''}"><div class="ring"><svg viewBox="0 0 140 140"><circle cx="70" cy="70" r="${R}" fill="none" stroke="rgba(40,80,92,.08)" stroke-width="16"/><g transform="rotate(-90 70 70)">${seg}</g></svg><div class="mid"><b>${fm(tot)}</b><span>Total pemakaian</span></div></div><div class="lg">${e.map(([n,v],i)=>`<div class="lgi"><i style="background:${PAL[i]}"></i><b>${fm(v)}</b><span>${esc(n)}, ${Math.round(v/tot*100)}%</span></div>`).join('')}</div></div>`;
   }
-  $('#ak').innerHTML=logs.length?logs.slice(0,6).map(l=>{const m=l.tipe==='masuk',nm=m?(l.keperluan||'Stok masuk'):(l.pengambil||'-');
-    return `<div class="tx"><div class="av" style="background:${col(nm)}">${esc(ini(nm))}</div><div class="tm"><b>${esc(nm)}</b><span>${esc(l.nama)}${l.divisi?', '+esc(l.divisi):''}</span><span class="ago">${ago(l.ts)}</span></div><div class="ts${m?'':' wn'}"><i></i>${m?'Masuk':'Keluar'}, ${ago(l.ts)}</div><div class="amt ${m?'pos':'neg'}">${m?'+':'−'}${l.qty} ${esc(l.satuan||'')}</div></div>`}).join(''):'<div class="mu">Belum ada aktivitas.</div>';
+  $('#ak').innerHTML=logs.length?logs.slice(0,6).map(l=>{const J=jns(l),m=J.p,nm=l.tipe==='keluar'?(l.pengambil||'-'):(l.keperluan||J.t);
+    return `<div class="tx"><div class="av" style="background:${col(nm)}">${esc(ini(nm))}</div><div class="tm"><b>${esc(nm)}</b><span>${esc(l.nama)}${l.divisi?', '+esc(l.divisi):''}</span><span class="ago">${ago(l.ts)}</span></div><div class="ts${m?'':' wn'}"><i></i>${J.t}, ${ago(l.ts)}</div><div class="amt ${m?'pos':'neg'}">${m?'+':'−'}${Math.abs(l.qty)} ${esc(l.satuan||'')}</div></div>`}).join(''):'<div class="mu">Belum ada aktivitas.</div>';
   $('#rs-ls').innerHTML=low.length?'<div class="rsg">'+low.slice(0,8).map(i=>{const p=i.min?Math.max(4,Math.min(100,i.stok/i.min*100)):4;return `<div class="rs"><div class="b">${esc(i.nama)}</div><div class="mu">Stok ${i.stok} ${esc(i.satuan||'')}, minimal ${i.min||0}</div><div class="bar${an?' gr':''}" style="width:${p}%"></div></div>`}).join('')+'</div>':'<div class="mu">Semua stok aman.</div>';
 }
 $('#pp').onclick=e=>{const b=e.target.closest('button');if(!b)return;dp=+b.dataset.p;document.querySelectorAll('#pp button').forEach(x=>x.classList.toggle('on',x===b));dash.anim=true;dash()};
 function tbl(h,r,nc){return `<table><thead><tr>${h.map((x,i)=>`<th class="${nc&&nc.includes(i)?'n':''}">${x}</th>`).join('')}</tr></thead><tbody>${r.length?r.map(x=>`<tr>${x.map((c,i)=>`<td class="${nc&&nc.includes(i)?'n':''}">${c}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="${h.length}" class="mu">Belum ada data.</td></tr>`}</tbody></table>`}
 
+let tfl='',tn=30;
+function renderTx(){
+  const q=$('#tq').value.trim().toLowerCase();
+  const L=logs.filter(l=>(!tfl||(tfl==='masuk'?l.tipe!=='keluar':l.tipe==='keluar'))&&(!q||[l.nama,l.kode,l.pengambil,l.divisi,l.keperluan].join(' ').toLowerCase().includes(q)));
+  $('#tr').innerHTML=tbl(['Waktu','Tipe','Barang','Jumlah','Oleh / keterangan','Bagian','Bukti'],L.slice(0,tn).map(l=>{const J=jns(l);
+    return[fmt(l.ts),'<span class="tag '+(J.p?'o':'w')+'">'+J.t+'</span>',esc(l.nama)+' <span class="mu">'+esc(l.kode)+'</span>',(J.p?'+':'−')+Math.abs(l.qty)+' '+esc(l.satuan||''),esc(l.tipe==='keluar'?l.pengambil:(l.keperluan||'')),esc(l.divisi||''),(l.foto?'<a href="#" data-ph="'+esc(l.foto)+'">Foto</a> ':'')+(l.ttd?'<a href="#" data-ph="'+esc(l.ttd)+'">TTD</a>':'')]}),[3]);
+  $('#tmore').hidden=L.length<=tn;
+}
+$('#tf').onclick=e=>{const b=e.target.closest('button');if(!b)return;tfl=b.dataset.f;tn=30;document.querySelectorAll('#tf button').forEach(x=>x.classList.toggle('on',x===b));renderTx()};
+$('#tq').oninput=()=>{tn=30;renderTx()};
+$('#tmore').onclick=()=>{tn+=30;renderTx()};
 function stopKeluar(){const f=$('#kf');if(f.contentWindow)f.contentWindow.postMessage({stop:true},location.origin)}
 $('#tm').onclick=e=>{
   const b=e.target.closest('button');if(!b)return;const k=b.dataset.m;
@@ -146,24 +158,90 @@ $('#ib').onclick=async()=>{
 
 
 /* Laporan */
-function lap(){
-  const a=$('#l1').value?new Date($('#l1').value).getTime():0,z=$('#l2').value?new Date($('#l2').value).getTime()+864e5:Infinity,j=$('#lj').value;
-  const l=logs.filter(x=>x.ts>=a&&x.ts<z),k=l.filter(x=>x.tipe==='keluar');let h,r;
-  if(j==='mut'){h=['Waktu','Tipe','Kode','Barang','Jumlah','Divisi','Oleh/Ket','Lokasi','Nilai'];rows=l.map(x=>[fmt(x.ts),x.tipe,x.kode,x.nama,x.qty,x.divisi||'',x.tipe==='masuk'?x.keperluan:x.pengambil,{t:x.alamat||'',h:'<span style="white-space:normal;display:inline-block;max-width:300px">'+esc(x.alamat||'')+'</span>'+(x.foto?' <a href="#" data-ph="'+esc(x.foto)+'">Foto</a>':'')+(x.ttd?' <a href="#" data-ph="'+esc(x.ttd)+'">TTD</a>':'')},x.nilai||0])}
+const sg=l=>l.tipe==='keluar'?-l.qty:l.qty;
+const mi=l=>(l.tipe==='masuk'||l.tipe==='awal')?l.qty:(l.tipe==='koreksi'&&l.qty>0?l.qty:0);
+const ko=l=>l.tipe==='keluar'?l.qty:(l.tipe==='koreksi'&&l.qty<0?-l.qty:0);
+const ymd=ts=>{const d=new Date(ts);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+async function semua(){
+  if(semua.c&&Date.now()-semua.t<15000)return semua.c;
+  const tx=await (await fetch(API+'?a=log')).text();let j;
+  try{j=JSON.parse(tx)}catch(e){throw new Error('Server mengirim halaman error. Pastikan Code.gs sudah versi terbaru.')}
+  if(j.error)throw new Error(j.error);
+  if(!j.log)throw new Error('Server belum mendukung riwayat lengkap. Deploy Code.gs versi terbaru.');
+  semua.c=j.log;semua.t=Date.now();return semua.c;
+}
+function setPage(o){let p=document.getElementById('pgs');if(!p){p=document.createElement('style');p.id='pgs';document.head.appendChild(p)}p.textContent='@page{size:A4 '+o+';margin:12mm}'}
+/* Format 1: rekap penggunaan ATK bulanan (sisa bulan lalu, stok masuk, keluar, sisa, harga) */
+function bulanan(all){
+  const [y,m]=($('#lbn').value||new Date().toISOString().slice(0,7)).split('-').map(Number);
+  const st=new Date(y,m-1,1).getTime(),en=new Date(y,m,1).getTime(),by={};
+  all.forEach(l=>{(by[l.kode]=by[l.kode]||[]).push(l)});
+  const rows=items.map((it,i)=>{let after=0,inm=0,masuk=0,keluar=0;
+    (by[it.kode]||[]).forEach(l=>{if(l.ts>=en)after+=sg(l);else if(l.ts>=st){inm+=sg(l);masuk+=mi(l);keluar+=ko(l)}});
+    const akhir=it.stok-after;return{no:i+1,nama:it.nama,awal:akhir-inm,masuk,keluar,akhir,harga:it.harga||0}});
+  return{y,m,prev:BLN[(m+10)%12],cur:BLN[m-1].toUpperCase(),rows};
+}
+function htmlBulanan(d){
+  return `<h2>REKAP PENGGUNAAN ATK TAHUN ${d.y}</h2><table><thead><tr><th rowspan="2">No</th><th rowspan="2">Nama</th><th>${d.prev}</th><th colspan="3">${d.cur}</th><th rowspan="2">Harga Satuan</th></tr><tr><th>Sisa</th><th>Stok Masuk</th><th>Keluar</th><th>Sisa</th></tr></thead><tbody>`+
+    (d.rows.map(r=>`<tr><td class="c">${r.no}</td><td>${esc(r.nama)}</td><td class="n">${r.awal}</td><td class="n">${r.masuk}</td><td class="n">${r.keluar}</td><td class="n">${r.akhir}</td><td class="n">${r2(r.harga)}</td></tr>`).join('')||'<tr><td colspan="7" style="text-align:center">Belum ada barang.</td></tr>')+'</tbody></table>';
+}
+function xlsxBulanan(d){
+  const aoa=[['REKAP PENGGUNAAN ATK TAHUN '+d.y],[],['No','Nama',d.prev,d.cur,'','','Harga Satuan'],['','','Sisa','Stok Masuk','Keluar','Sisa','']].concat(d.rows.map(r=>[r.no,r.nama,r.awal,r.masuk,r.keluar,r.akhir,r.harga]));
+  const ws=XLSX.utils.aoa_to_sheet(aoa);
+  ws['!merges']=[{s:{r:0,c:0},e:{r:0,c:6}},{s:{r:2,c:0},e:{r:3,c:0}},{s:{r:2,c:1},e:{r:3,c:1}},{s:{r:2,c:3},e:{r:2,c:5}},{s:{r:2,c:6},e:{r:3,c:6}}];
+  ws['!cols']=[{wch:5},{wch:42},{wch:10},{wch:11},{wch:9},{wch:9},{wch:16}];
+  for(let i=4;i<aoa.length;i++){const c=ws[XLSX.utils.encode_cell({r:i,c:6})];if(c)c.z='"Rp" #,##0'}
+  return ws;
+}
+/* Format 2: data gabungan barang keluar, kolom keterangan berisi divisi */
+const HK=['NO','BULAN','TANGGAL','NAMA BARANG','KODE BARANG','JUMLAH KELUAR','SATUAN','KETERANGAN'];
+function rentang(){return[$('#l1').value?new Date($('#l1').value+'T00:00').getTime():0,$('#l2').value?new Date($('#l2').value+'T00:00').getTime()+864e5:Infinity]}
+function keluarData(all){
+  const [a,z]=rentang(),dv=$('#lv').value;
+  const L=all.filter(l=>l.tipe==='keluar'&&l.ts>=a&&l.ts<z&&(!dv||(l.divisi||'Tanpa divisi')===dv)).sort((x,y)=>x.ts-y.ts);
+  let jdl='BELUM ADA DATA';
+  if(L.length){const f=new Date(L[0].ts),e=new Date(L[L.length-1].ts),fm=BLN[f.getMonth()].toUpperCase(),em=BLN[e.getMonth()].toUpperCase();
+    jdl=f.getFullYear()===e.getFullYear()?(f.getMonth()===e.getMonth()?fm+' '+f.getFullYear():fm+' - '+em+' '+f.getFullYear()):fm+' '+f.getFullYear()+' - '+em+' '+e.getFullYear()}
+  return{dv,jdl,rows:L.map((l,i)=>[i+1,BLN[new Date(l.ts).getMonth()].toUpperCase(),ymd(l.ts),l.nama,l.kode,l.qty,l.satuan||'',l.divisi||''])};
+}
+function htmlKeluar(d){
+  return `<h2>DATA GABUNGAN BARANG KELUAR (${d.jdl})</h2>`+(d.dv?`<p style="text-align:center;margin:-6px 0 10px">Divisi: ${esc(d.dv)}</p>`:'')+`<table><thead><tr>${HK.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>`+
+    (d.rows.map(r=>`<tr><td class="c">${r[0]}</td><td>${r[1]}</td><td class="c">${r[2]}</td><td>${esc(r[3])}</td><td>${esc(r[4])}</td><td class="n">${r[5]}</td><td>${esc(r[6])}</td><td>${esc(r[7])}</td></tr>`).join('')||'<tr><td colspan="8" style="text-align:center">Tidak ada data pada periode ini.</td></tr>')+'</tbody></table>';
+}
+function xlsxKeluar(d){
+  const aoa=[['DATA GABUNGAN BARANG KELUAR ('+d.jdl+')']].concat(d.dv?[['Divisi: '+d.dv]]:[],[[],HK],d.rows),n=d.dv?4:3;
+  const ws=XLSX.utils.aoa_to_sheet(aoa);
+  ws['!merges']=[{s:{r:0,c:0},e:{r:0,c:7}}].concat(d.dv?[{s:{r:1,c:0},e:{r:1,c:7}}]:[]);
+  ws['!cols']=[{wch:5},{wch:11},{wch:12},{wch:38},{wch:14},{wch:15},{wch:9},{wch:18}];
+  return ws;
+}
+async function lap(){
+  const j=$('#lj').value;
+  $('#lbx').hidden=j!=='bln';$('#ldx').hidden=$('#lsx').hidden=j==='bln';$('#lvx').hidden=j!=='klr';
+  if(!$('#lbn').value)$('#lbn').value=new Date().toISOString().slice(0,7);
+  let all;
+  try{all=await semua()}catch(e){$('#lstat').textContent='Gagal memuat riwayat: '+e.message;return}
+  $('#lstat').textContent=all.length+' transaksi dimuat dari riwayat lengkap';
+  const dvs=[...new Set((CFG.divisi||[]).concat(all.filter(l=>l.tipe==='keluar').map(l=>l.divisi||'Tanpa divisi')))],cur=$('#lv').value;
+  $('#lv').innerHTML='<option value="">Semua divisi</option>'+dvs.map(d=>'<option>'+esc(d)+'</option>').join('');$('#lv').value=cur;
+  const paper=j==='bln'||j==='klr';$('#lp').hidden=!paper;$('#lr').hidden=paper;
+  setPage(j==='klr'?'landscape':'portrait');
+  if(j==='bln'){const d=bulanan(all);$('#lp').innerHTML=htmlBulanan(d);lap.last={ws:xlsxBulanan(d),nama:'Rekap-ATK-'+d.y+'-'+String(d.m).padStart(2,'0')+'.xlsx'};return}
+  if(j==='klr'){const d=keluarData(all);$('#lp').innerHTML=htmlKeluar(d);lap.last={ws:xlsxKeluar(d),nama:'Barang-keluar'+(d.dv?'-'+d.dv.replace(/\s+/g,'-'):'')+'.xlsx'};return}
+  const [a,z]=rentang(),l=all.filter(x=>x.ts>=a&&x.ts<z),k=l.filter(x=>x.tipe==='keluar');let h;
+  if(j==='mut'){h=['Waktu','Tipe','Kode','Barang','Jumlah','Divisi','Oleh/Ket','Lokasi','Nilai'];rows=l.map(x=>[fmt(x.ts),x.tipe,x.kode,x.nama,x.qty,x.divisi||'',x.tipe==='keluar'?x.pengambil:x.keperluan,{t:x.alamat||'',h:'<span style="white-space:normal;display:inline-block;max-width:300px">'+esc(x.alamat||'')+'</span>'+(x.foto?' <a href="#" data-ph="'+esc(x.foto)+'">Foto</a>':'')+(x.ttd?' <a href="#" data-ph="'+esc(x.ttd)+'">TTD</a>':'')},x.nilai||0])}
   else{const f=j==='div'?x=>x.divisi||'Tanpa divisi':x=>x.nama,g={};
     k.forEach(x=>{const n=f(x);g[n]=g[n]||{t:0,q:0,v:0};g[n].t++;g[n].q+=x.qty;g[n].v+=x.nilai||0});
     h=[j==='div'?'Divisi':'Barang','Transaksi','Jumlah','Nilai'];rows=Object.entries(g).sort((x,y)=>y[1].v-x[1].v).map(([n,v])=>[n,v.t,v.q,v.v])}
   const tot=rows.reduce((s,x)=>s+(x[x.length-1]||0),0);
   $('#lr').innerHTML=tbl(h,rows.map(x=>x.map((c,i)=>i===x.length-1?rp(c):(c&&c.h!=null?c.h:esc(c)))).concat([['<b>Total nilai</b>'].concat(Array(h.length-2).fill('')).concat(['<b>'+rp(tot)+'</b>'])]),[h.length-1]);
-  lap.h=h;
+  lap.last={ws:XLSX.utils.aoa_to_sheet([h].concat(rows.map(x=>x.map(c=>c&&c.h!=null?c.t:c)))),nama:'laporan-atk-'+j+'.xlsx'};
 }
-['l1','l2','lj'].forEach(i=>$('#'+i).onchange=lap);
-$('#ex').onclick=()=>{const q=c=>'"'+String(c==null?'':c).replace(/"/g,'""')+'"';
-  const csv=[lap.h.map(q).join(',')].concat(rows.map(x=>x.map(c=>q(c&&c.h!=null?c.t:c)).join(','))).join('\n');
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='laporan-atk.csv';a.click()};
+['lj','lbn','l1','l2','lv'].forEach(i=>$('#'+i).onchange=lap);
+$('#ex').onclick=()=>{if(!lap.last)return toast('Laporan belum siap');const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,lap.last.ws,'Laporan');XLSX.writeFile(wb,lap.last.nama)};
 $('#pr').onclick=()=>print();
-$('#lr').onclick=async e=>{const a=e.target.closest('[data-ph]');if(!a)return;e.preventDefault();const w=open('','_blank');
-  try{const j=await (await fetch(API+'?foto='+a.dataset.ph)).json();w.document.write('<title>Bukti pengambilan</title><img src="'+j.data+'" style="max-width:100%">')}catch(x){if(w)w.close();toast('Foto gagal dimuat')}};
+document.addEventListener('click',async e=>{const a=e.target.closest('[data-ph]');if(!a)return;e.preventDefault();const w=open('','_blank');
+  try{const j=await (await fetch(API+'?foto='+a.dataset.ph)).json();w.document.write('<title>Bukti pengambilan</title><img src="'+j.data+'" style="max-width:100%">')}catch(x){if(w)w.close();toast('Foto gagal dimuat')}});
 
 
 /* Klaim Dishub */
@@ -270,7 +348,7 @@ ${ph.length?`<div class="pg"><h2 style="margin-bottom:10px">LAMPIRAN DOKUMENTASI
 };
 $('#kback').onclick=()=>{$('#doc').hidden=true;$('#dbar').hidden=true;$('#kctl').hidden=false;$('#kl2').hidden=false;scrollTo({top:0,behavior:'smooth'})};
 $('#kprint').onclick=()=>print();
-function refresh(){({dash,trx:initNota,brg,lap,klm})[view]();if(view!=='brg')brg()}
+function refresh(){({dash,trx:()=>{initNota();renderTx()},brg,lap,klm})[view]();if(view!=='brg')brg()}
 (async()=>{
   try{CFG=await (await fetch('data/config.json',{cache:'no-store'})).json()}catch(e){}
   API=CFG.apiUrl||'';

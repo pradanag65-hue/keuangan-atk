@@ -59,6 +59,13 @@
 </div>
 <iframe id="kf" title="Form barang keluar" allow="camera; geolocation" data-src="ambil.html?embed=1" style="display:block;width:100%;min-height:620px;border:0;background:transparent"></iframe>
 </div>
+<div class="card" id="tl">
+<div class="row sp" style="flex-wrap:wrap;margin-bottom:10px"><div><h3 style="margin:0">Riwayat transaksi</h3><p class="cap" style="margin:0">Barang masuk dan keluar yang sudah dicatat</p></div>
+<div class="seg" id="tf"><button data-f="" class="on">Semua</button><button data-f="masuk">Masuk</button><button data-f="keluar">Keluar</button></div></div>
+<input id="tq" placeholder="Cari barang, nama pengambil, atau bagian" style="margin-top:0">
+<div class="tw" id="tr"></div>
+<div class="row" style="justify-content:center;margin-top:12px"><button id="tmore" hidden>Tampilkan lebih banyak</button></div>
+</div>
 </section>
 
 <section id="v-brg" hidden>
@@ -86,13 +93,18 @@
 </section>
 
 <section id="v-lap" hidden>
-<div class="card noprint"><div class="grid g4" style="gap:8px">
-<div><label>Dari</label><input id="l1" type="date"></div><div><label>Sampai</label><input id="l2" type="date"></div>
-<div><label>Jenis laporan</label><select id="lj"><option value="div">Pemakaian per divisi</option><option value="brg">Pemakaian per barang</option><option value="mut">Mutasi (semua transaksi)</option></select></div>
-<div><label>&nbsp;</label><div class="row"><button id="ex">CSV</button><button id="pr">Cetak</button></div></div>
+<div class="card noprint">
+<div class="grid" style="gap:10px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))">
+<div><label>Jenis laporan</label><select id="lj"><option value="bln">Rekap penggunaan ATK (bulanan)</option><option value="klr">Data barang keluar (gabungan)</option><option value="div">Ringkasan per divisi</option><option value="brg">Ringkasan per barang</option><option value="mut">Mutasi (semua transaksi)</option></select></div>
+<div id="lbx"><label>Bulan</label><input id="lbn" type="month"></div>
+<div id="ldx" hidden><label>Dari tanggal</label><input id="l1" type="date"></div>
+<div id="lsx" hidden><label>Sampai tanggal</label><input id="l2" type="date"></div>
+<div id="lvx" hidden><label>Divisi</label><select id="lv"></select></div>
+<div><label>&nbsp;</label><div class="row"><button id="ex">Unduh Excel</button><button id="pr">Cetak</button></div></div>
 </div></div>
-<div class="card tw" id="lr"></div>
-<div class="mu">Laporan memakai 1.000 transaksi terakhir.</div>
+<div class="mu noprint" id="lstat" style="margin:-4px 6px 14px"></div>
+<div id="lp" class="paper" hidden></div>
+<div class="card tw" id="lr" hidden></div>
 </section>
 <section id="v-klm" hidden>
 <div class="card noprint" id="kctl"><div class="grid g3" style="gap:8px">
