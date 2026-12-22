@@ -102,11 +102,15 @@ function canvasOf(src,w,h){
   const sc=Math.min(1,(CFG.fotoMaxPx||1280)/Math.max(w,h)),c=document.createElement('canvas');
   c.width=Math.round(w*sc);c.height=Math.round(h*sc);c.getContext('2d').drawImage(src,0,0,c.width,c.height);return c;
 }
+let seq=0;
+function pratinjau(src,ket){$('#fp').innerHTML='<img src="'+src+'" alt="Foto bukti" style="display:block;width:100%;max-width:520px;border-radius:18px;margin-top:10px"><div class="mu" style="margin-top:6px">'+esc(ket)+'</div>'}
 async function finish(c,tag){
+  const n=++seq;foto=null;
   const now=new Date();
   $('#fp').innerHTML='<div class="mu" style="margin-top:10px">Mencari lokasi dan alamat…</div>';
   let pos=await gps();if(!pos)pos=await posPromise;
   const lat=pos?pos.coords.latitude:null,lng=pos?pos.coords.longitude:null,acc=pos?Math.round(pos.coords.accuracy):null,al=pos?await alamat(lat,lng):'';
+  if(n!==seq)return;
   const t=now.toLocaleString('id-ID',{weekday:'long',day:'2-digit',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false,timeZoneName:'short'})+tag;
   const lines=[t,pos?lat.toFixed(6)+', '+lng.toFixed(6)+' (±'+acc+' m)':'Lokasi tidak tersedia',al||(pos?'Alamat tidak ditemukan':'')].filter(Boolean);
   stamp(c,lines);
@@ -122,6 +126,14 @@ $('#fb').onclick=async()=>{
   posPromise=gps();
 };
 $('#cx').onclick=stopCam;
+$('#fbu').onclick=()=>{stopScan();stopCam();$('#fu').click()};
+$('#fu').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{const bm=await createImageBitmap(f),c=canvasOf(bm,bm.width,bm.height);seq++;
+    foto={data:c.toDataURL('image/jpeg',CFG.fotoKualitas||.72),lat:null,lng:null,acc:null,al:'',file:true};
+    pratinjau(foto.data,'Foto dari file, tanpa geotagging');
+  }catch(x){toast('File tidak bisa dibaca sebagai gambar')}
+};
 $('#cj').onclick=async()=>{const v=$('#cv');if(!v.videoWidth)return;const c=canvasOf(v,v.videoWidth,v.videoHeight);stopCam();await finish(c,'')};
 $('#ff').onchange=async e=>{const f=e.target.files[0];if(!f)return;const bm=await createImageBitmap(f);await finish(canvasOf(bm,bm.width,bm.height),' (kamera bawaan)');e.target.value=''};
 
@@ -136,7 +148,7 @@ $('#go').onclick=async()=>{
   for(const l of cart){const it=items.find(x=>x.id===l.id);if(l.qty>it.stok)return toast('Stok '+it.nama+' tidak cukup. Sisa '+it.stok)}
   if(need('wajibTtd')&&!signed)return toast('Tanda tangan dulu');
   if(need('wajibFoto')&&!foto)return toast('Ambil foto bukti dulu');
-  if(need('wajibLokasi')&&foto&&foto.lat==null)return toast('Lokasi belum terdeteksi. Ambil foto ulang dengan GPS aktif');
+  if(need('wajibLokasi')&&foto&&!foto.file&&foto.lat==null)return toast('Lokasi belum terdeteksi. Ambil foto ulang dengan GPS aktif');
   busy=true;$('#go').disabled=true;
   try{
     const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'ambil',lines:cart.map(l=>({id:l.id,qty:l.qty})),pengambil:nama,divisi:$('#dv').value.trim(),keperluan:$('#kp').value.trim(),foto:foto&&foto.data,lat:foto&&foto.lat,lng:foto&&foto.lng,akurasi:foto&&foto.acc,alamat:foto&&foto.al,ttd:signed?sg.toDataURL('image/png'):null})});
@@ -145,7 +157,7 @@ $('#go').onclick=async()=>{
     $('#done').innerHTML='<div class="b" style="font-size:18px">Pengambilan tercatat</div><div class="mu" style="margin:4px 0 12px">'+ringkas+' atas nama '+esc(nama)+'</div><button class="pri" id="again" style="width:100%">Ambil barang lain</button>';
     $('#done').hidden=false;$('#main').hidden=true;
     if(EMB)parent.postMessage({atkDone:true},location.origin);
-    $('#again').onclick=()=>{$('#done').hidden=true;$('#main').hidden=false;cart=[];foto=null;sgInit();$('#kd').value='';$('#kp').value='';$('#fp').innerHTML='';hint('');render();scrollTo(0,0)};
+    $('#again').onclick=()=>{$('#done').hidden=true;$('#main').hidden=false;cart=[];foto=null;seq++;sgInit();$('#kd').value='';$('#kp').value='';$('#fp').innerHTML='';hint('');render();scrollTo(0,0)};
   }catch(e){toast(e.message||'Gagal menyimpan. Periksa koneksi lalu coba lagi.')}
   finally{busy=false;$('#go').disabled=false}
 };
