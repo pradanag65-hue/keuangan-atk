@@ -261,6 +261,24 @@ function xlsxKeluar(d){
   ws['!cols']=[{wch:5},{wch:11},{wch:12},{wch:38},{wch:14},{wch:15},{wch:9},{wch:18}];
   return ws;
 }
+/* Lampiran foto barang keluar: 6 foto per halaman, barang dengan foto yang sama digabung */
+function lampiran(L,datar){
+  const g=new Map();
+  L.filter(l=>l.foto).sort((x,y)=>x.ts-y.ts).forEach(l=>{if(!g.has(l.foto))g.set(l.foto,[]);g.get(l.foto).push(l)});
+  const A=[...g.entries()],uni=(a,k)=>[...new Set(a.map(l=>l[k]).filter(Boolean))].join(', ');
+  let h='';
+  for(let p=0;p<A.length;p+=6)h+=`<div class="lmp ${datar?'datar':'tegak'}"><h2>LAMPIRAN DOKUMENTASI PENGGUNAAN BARANG KELUAR</h2><div class="lmg">`+
+    A.slice(p,p+6).map(([id,a],i)=>`<figure><img data-foto="${esc(id)}" alt="Memuat foto…"><figcaption><b>${p+i+1}. ${esc(a.map(l=>l.nama+' ('+l.qty+' '+(l.satuan||'')+')').join(', '))}</b><br>Digunakan untuk: ${esc(uni(a,'keperluan')||'-')}<br>${ymd(a[0].ts)}, ${esc(uni(a,'divisi')||'Tanpa divisi')}, ${esc(uni(a,'pengambil')||'-')}</figcaption></figure>`).join('')+'</div></div>';
+  return h;
+}
+const cacheFoto={};
+function muatFoto(){
+  $('#lp').querySelectorAll('img[data-foto]').forEach(im=>{
+    const id=im.dataset.foto;
+    cacheFoto[id]=cacheFoto[id]||fetch(API+'?foto='+id).then(r=>r.json()).then(j=>{if(!j.data)throw 0;return j.data});
+    cacheFoto[id].then(d=>{im.src=d}).catch(()=>{delete cacheFoto[id];im.alt='Foto gagal dimuat'});
+  });
+}
 async function lap(){
   const j=$('#lj').value;
   $('#lbx').hidden=j!=='bln';$('#ldx').hidden=$('#lsx').hidden=j==='bln';$('#lvx').hidden=j!=='klr'&&j!=='pdv';
@@ -272,17 +290,18 @@ async function lap(){
   $('#lv').innerHTML='<option value="">Semua divisi</option>'+dvs.map(d=>'<option>'+esc(d)+'</option>').join('');$('#lv').value=cur;
   const paper=j==='bln'||j==='klr'||j==='pdv';$('#lp').hidden=!paper;$('#lr').hidden=paper;
   setPage(j==='klr'||j==='pdv'?'landscape':'portrait');
-  if(j==='bln'){const d=bulanan(all);$('#lp').innerHTML=htmlBulanan(d);lap.last={ws:xlsxBulanan(d),nama:'Rekap-ATK-'+d.y+'-'+String(d.m).padStart(2,'0')+'.xlsx'};return}
+  if(j==='bln'){const d=bulanan(all);const bl=d.y+'-'+String(d.m).padStart(2,'0');$('#lp').innerHTML=htmlBulanan(d)+lampiran(all.filter(l=>l.tipe==='keluar'&&ymd(l.ts).startsWith(bl)),false);muatFoto();lap.last={ws:xlsxBulanan(d),nama:'Rekap-ATK-'+d.y+'-'+String(d.m).padStart(2,'0')+'.xlsx'};return}
   if(j==='pdv'){
     const [a,z]=rentang(),dv=$('#lv').value,L=all.filter(l=>l.tipe==='keluar'&&l.ts>=a&&l.ts<z),g={};
     L.forEach(l=>{const d=l.divisi||'Tanpa divisi';(g[d]=g[d]||[]).push(l)});
     const urut=(CFG.divisi||[]).concat(Object.keys(g).filter(d=>!(CFG.divisi||[]).includes(d)));
     const bag=urut.filter(d=>g[d]&&(!dv||d===dv)).map(d=>Object.assign(keluarDari(g[d],d),{per:true}));
     $('#lp').innerHTML=bag.length?bag.map((x,i)=>'<div'+(i?' class="pbrk"':'')+'>'+htmlKeluar(x)+'</div>').join(''):htmlKeluar({dv:'',jdl:'BELUM ADA DATA',rows:[]});
+    $('#lp').insertAdjacentHTML('beforeend',lampiran(dv?L.filter(l=>(l.divisi||'Tanpa divisi')===dv):L,true));muatFoto();
     lap.last={sheets:(bag.length?[{nama:'Semua divisi',ws:xlsxKeluar(keluarDari(dv?L.filter(l=>(l.divisi||'Tanpa divisi')===dv):L,dv))}]:[]).concat(bag.map(x=>({nama:x.dv,ws:xlsxKeluar(x)}))),nama:'Barang-keluar-per-divisi.xlsx'};
     return;
   }
-  if(j==='klr'){const d=keluarData(all);$('#lp').innerHTML=htmlKeluar(d);lap.last={ws:xlsxKeluar(d),nama:'Barang-keluar'+(d.dv?'-'+d.dv.replace(/\s+/g,'-'):'')+'.xlsx'};return}
+  if(j==='klr'){const d=keluarData(all);const [a,z]=rentang();$('#lp').innerHTML=htmlKeluar(d)+lampiran(all.filter(l=>l.tipe==='keluar'&&l.ts>=a&&l.ts<z&&(!d.dv||(l.divisi||'Tanpa divisi')===d.dv)),true);muatFoto();lap.last={ws:xlsxKeluar(d),nama:'Barang-keluar'+(d.dv?'-'+d.dv.replace(/\s+/g,'-'):'')+'.xlsx'};return}
   const [a,z]=rentang(),l=all.filter(x=>x.ts>=a&&x.ts<z),k=l.filter(x=>x.tipe==='keluar');let h;
   if(j==='mut'){h=['Waktu','Tipe','Kode','Barang','Jumlah','Divisi','Oleh/Ket','Lokasi','Nilai'];rows=l.map(x=>[fmt(x.ts),x.tipe,x.kode,x.nama,x.qty,x.divisi||'',x.tipe==='keluar'?x.pengambil:x.keperluan,{t:x.alamat||'',h:'<span style="white-space:normal;display:inline-block;max-width:300px">'+esc(x.alamat||'')+'</span>'+(x.foto?' <a href="#" data-ph="'+esc(x.foto)+'">Foto</a>':'')+(x.ttd?' <a href="#" data-ph="'+esc(x.ttd)+'">TTD</a>':'')},x.nilai||0])}
   else{const f=j==='div'?x=>x.divisi||'Tanpa divisi':x=>x.nama,g={};
@@ -301,7 +320,11 @@ $('#ex').onclick=()=>{
   S.forEach((x,i)=>{let n=String(x.nama||'Laporan').replace(/[\\\/\?\*\[\]:]/g,' ').trim().slice(0,28)||'Laporan';if(pakai[n])n=n.slice(0,25)+' '+(i+1);pakai[n]=1;XLSX.utils.book_append_sheet(wb,x.ws,n)});
   XLSX.writeFile(wb,lap.last.nama);
 };
-$('#pr').onclick=()=>print();
+$('#pr').onclick=async()=>{
+  const im=[...$('#lp').querySelectorAll('img[data-foto]')];
+  if(!$('#lp').hidden&&im.length){toast('Menyiapkan foto lampiran…');await Promise.allSettled(im.map(i=>cacheFoto[i.dataset.foto]));await Promise.allSettled(im.map(i=>i.decode()))}
+  print();
+};
 document.addEventListener('click',async e=>{const a=e.target.closest('[data-ph]');if(!a)return;e.preventDefault();const w=open('','_blank');
   try{const j=await (await fetch(API+'?foto='+a.dataset.ph)).json();w.document.write('<title>Bukti pengambilan</title><img src="'+j.data+'" style="max-width:100%">')}catch(x){if(w)w.close();toast('Foto gagal dimuat')}});
 

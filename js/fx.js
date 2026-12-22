@@ -15,3 +15,25 @@ const fx=(()=>{
   }
   return{count};
 })();
+
+/* Mode maintenance: atur di data/config.json. Admin bisa melewati dengan ?tes=1 di alamat. */
+(()=>{
+  if(/cek\.html/.test(location.pathname))return;
+  if(new URLSearchParams(location.search).get('tes')==='1')return;
+  let el=null;
+  async function cek(){
+    let c;
+    try{c=await (await fetch('data/config.json',{cache:'no-store'})).json()}catch(e){return}
+    if(!c.maintenance){if(el)location.reload();return}
+    if(!el){
+      el=document.createElement('div');el.id='mt';el.setAttribute('role','alert');
+      el.innerHTML='<div class="card"><h1>Sedang maintenance</h1><p></p><p class="mu"></p></div>';
+      document.body.appendChild(el);
+      [...document.body.children].forEach(x=>{if(x!==el)x.inert=true});
+    }
+    const p=el.querySelectorAll('p');
+    p[0].textContent=c.pesanMaintenance||'Sistem sedang diperbarui.';
+    p[1].textContent=c.perkiraanSelesai?'Perkiraan selesai: '+c.perkiraanSelesai:'';
+  }
+  cek();setInterval(cek,30000);
+})();
