@@ -173,6 +173,13 @@ async function muat(url,pick){
   return pick(j);
 }
 
+/* Kembali ke halaman sebelumnya di aplikasi, atau ke dashboard bila form dibuka langsung */
+$('#back').onclick=()=>{
+  stopScan();stopCam();
+  if(document.referrer.startsWith(location.origin+'/')&&history.length>1)history.back();
+  else location.href='index.html';
+};
+
 /* Mulai */
 (async()=>{
   try{CFG=await (await fetch('data/config.json',{cache:'no-store'})).json()}catch(e){}

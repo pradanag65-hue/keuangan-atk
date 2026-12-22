@@ -1,7 +1,7 @@
 {
   "maintenance": false,
-  "pesanMaintenance": "Sistem sedang diperbarui. Silakan coba lagi beberapa Tahun Lagi yaa....",
-  "perkiraanSelesai": "Perkiraan Tahun Depan, Makasih sudah sabar menunggu....",
+  "pesanMaintenance": "Sistem sedang diperbarui. Silakan coba lagi beberapa saat.",
+  "perkiraanSelesai": "",
   "apiUrl": "https://script.google.com/macros/s/AKfycbym46gtEhn5HTmFlSIGf08h4iRdyGQ5ATtMV5SkFc4S1F0974Cr53xpxG5GSIBXSXOVYQ/exec",
   "namaAplikasi": "ATK Kantor",
   "unit": "Unit Transportasi",

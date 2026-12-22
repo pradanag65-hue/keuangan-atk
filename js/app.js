@@ -268,7 +268,7 @@ function lampiran(L,datar){
   const A=[...g.entries()],uni=(a,k)=>[...new Set(a.map(l=>l[k]).filter(Boolean))].join(', ');
   let h='';
   for(let p=0;p<A.length;p+=6)h+=`<div class="lmp ${datar?'datar':'tegak'}"><h2>LAMPIRAN DOKUMENTASI PENGGUNAAN BARANG KELUAR</h2><div class="lmg">`+
-    A.slice(p,p+6).map(([id,a],i)=>`<figure><img data-foto="${esc(id)}" alt="Memuat foto…"><figcaption><b>${p+i+1}. ${esc(a.map(l=>l.nama+' ('+l.qty+' '+(l.satuan||'')+')').join(', '))}</b><br>Digunakan untuk: ${esc(uni(a,'keperluan')||'-')}<br>${ymd(a[0].ts)}, ${esc(uni(a,'divisi')||'Tanpa divisi')}, ${esc(uni(a,'pengambil')||'-')}</figcaption></figure>`).join('')+'</div></div>';
+    A.slice(p,p+6).map(([id,a],i)=>`<figure><img data-foto="${esc(id)}" alt="Memuat foto…"><figcaption><b>${p+i+1}. ${esc(a.map(l=>l.nama+' ('+l.qty+' '+(l.satuan||'')+')').join(', '))}</b><br>Digunakan untuk: ${esc(uni(a,'keperluan')||'-')}<br>${esc(uni(a,'divisi')||'Tanpa divisi')}, ${esc(uni(a,'pengambil')||'-')}</figcaption></figure>`).join('')+'</div></div>';
   return h;
 }
 const cacheFoto={};
